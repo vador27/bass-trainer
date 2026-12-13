@@ -193,6 +193,7 @@ export function createFretboard(neck, scroll, hint, onPick = () => {}) {
   });
   observer.observe(scroll);
   observer.observe(neck);
+  window.addEventListener('studio-theme', drawPaths);
 
   neck.addEventListener('keydown', event => {
     const direction = DIRECTIONS[event.key];
@@ -212,5 +213,10 @@ export function createFretboard(neck, scroll, hint, onPick = () => {}) {
     reveal(target.cell.id);
   });
 
-  return { build, paint, reveal, setPaths, destroy: () => observer.disconnect() };
+  function destroy() {
+    observer.disconnect();
+    window.removeEventListener('studio-theme', drawPaths);
+  }
+
+  return { build, paint, reveal, setPaths, destroy };
 }

@@ -1,9 +1,9 @@
 const base = new URL('./', self.location.href);
 const cachePrefix = 'angle-mort/' + base.pathname + '/';
-const version = cachePrefix + '10';
+const version = cachePrefix + '11';
 const assets = [
   './index.html', './assets/styles/app.css', './js/app.js', './js/trainer.js',
-  './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js',
+  './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js', './js/shell.js',
   './js/flashcards.js', './js/rhythm.js', './js/notation-glyphs.js', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/apple-touch-icon.png',
 ];

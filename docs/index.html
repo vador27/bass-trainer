@@ -9,21 +9,26 @@
   <link rel="icon" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <script>
+    try {
+      if (localStorage.getItem('bass-trainer.theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
   <link rel="stylesheet" href="./assets/styles/app.css">
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
   <main class="layout">
     <header class="app-header">
-      <h1>Bass Trainer</h1>
-      <nav aria-label="Sections" class="section-nav">
-        <a href="#entrainement" data-view="entrainement" aria-current="page">Manche</a>
-        <a href="#scales" data-view="scales">Visuels</a>
-        <a href="#theorie" data-view="theorie">Théorie</a>
-        <a href="#rythme" data-view="rythme">Rythme</a>
-        <a href="#tempo" data-view="tempo">Tempo</a>
-      </nav>
+      <h1><a href="#accueil">Bass Trainer</a></h1>
+      <button type="button" id="theme-toggle" aria-label="Activer le thème clair" class="theme-toggle secondary">☼</button>
+      <nav aria-label="Sections principales" class="section-nav"></nav>
     </header>
+
+    <section id="accueil" class="studio-home" aria-labelledby="studio-title">
+      <h2 id="studio-title" tabindex="-1">Analog Studio</h2>
+      <div id="studio-groups"></div>
+    </section>
 
     <div class="neck-layout" id="neck-layout">
       <details id="setup-area" class="setup-area panel" open>

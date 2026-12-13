@@ -7,9 +7,11 @@ import { setupPractice } from './practice.js';
 import { setupMetronome } from './metronome.js';
 import { setupFlashcards } from './flashcards.js';
 import { setupRhythm } from './rhythm.js';
+import { resolveRoute, setupShell } from './shell.js';
 
 const STORAGE_KEY = 'angle-mort.bass-trainer.v1';
 const byId = id => document.getElementById(id);
+const shell = setupShell();
 const board = createFretboard(byId('neck'), byId('neck-scroll'), byId('scroll-hint'), cell => answerFret(cell.id));
 const practice = setupPractice(mode => {
   practice.setMode(mode);
@@ -317,22 +319,19 @@ function resetSession() {
 }
 
 function renderView(moveFocus = false) {
-  const [section, mode] = location.hash.slice(1).split('/');
+  const route = resolveRoute(location.hash);
+  const { page: current, detail: [mode] } = route;
   const titles = {
-    entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title',
+    accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title',
     rythme: 'rhythm-title', tempo: 'tempo-title',
   };
-  const current = Object.hasOwn(titles, section) ? section : 'entrainement';
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
   setup.hidden = current !== 'entrainement' && current !== 'scales';
   zone.hidden = current !== 'entrainement';
   byId('neck-layout').hidden = setup.hidden;
   renderInstrumentSummary();
   if (current === 'scales') practice.setMode(mode);
-  for (const link of document.querySelectorAll('.section-nav a')) {
-    if (link.dataset.view === current) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
+  shell.update(route);
   if (moveFocus) {
     window.scrollTo(0, 0);
     byId(titles[current]).focus({ preventScroll: true });

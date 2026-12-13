@@ -6,8 +6,8 @@ La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle 
 | Phase | État | Critère de passage |
 | --- | --- | --- |
 | 1. Audit et fondations | Validée | Lire les points d’entrée, cartographier les données et obtenir le résultat de référence. |
-| 2. Interface et navigation | En cours | Deux thèmes persistants, parcours au clavier et sur écran étroit, liens directs et précédent/suivant. |
-| 3. Moteurs communs | À faire | Modèles musicaux et temporels testés, lecteur polyphonique commun et cycle de vie audio vérifié. |
+| 2. Interface et navigation | Validée | Deux thèmes persistants, parcours au clavier et sur écran étroit, liens directs et précédent/suivant. |
+| 3. Moteurs communs | En cours | Modèles musicaux et temporels testés, lecteur polyphonique commun et cycle de vie audio vérifié. |
 | 4. Encyclopédie et apprentissage | À faire | Contenu réel, recherche bilingue, visualisation et audio, quiz corrigés et révision locale. |
 | 5. Rythme et oreille | À faire | Notation, métriques, lecture, mesure des frappes et exercices auditifs validés. |
 | 6. Composition Lab | À faire | Édition, lecture, sauvegarde et export d’un projet musical. |
@@ -28,3 +28,7 @@ La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle 
 ## Règle de livraison
 
 Consigner les tests réellement exécutés et les lacunes de chaque phase. Garder les fonctionnalités sans parcours utilisable hors de la navigation et préserver la production tant que la révision n’a pas passé le contrôle de publication.
+
+## Contrôles de phase
+
+- Phase 2 : 26 tests Node. `node scripts/check-studio.mjs` vérifie dans Chrome le premier lancement (même si le système est en thème clair), 320 px, les cibles tactiles, le clavier, précédent/suivant, le maintien de la question du manche, l’orientation, les deux couleurs du canevas et le rechargement hors ligne. Captures clair mobile/ordinateur examinées.

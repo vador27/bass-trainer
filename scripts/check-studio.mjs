@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { withChrome, withLocalSite } from './chrome-check.mjs';
+
+await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture }) => {
+  const viewport = (width, height) => cdp('Emulation.setDeviceMetricsOverride',
+    { width, height, mobile: width < 681, deviceScaleFactor: 1 });
+  const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+  await viewport(320, 790);
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+  await cdp('Page.navigate', { url: base });
+  await until("document.querySelectorAll('.studio-tiles a').length >= 6 && !document.querySelector('#accueil').hidden");
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.equal(await evaluate("[...document.querySelectorAll('.section-nav a')].every(a => a.offsetHeight >= 44)"), true);
+  await evaluate('window.scrollTo(0, 400)');
+  assert.ok(await evaluate("document.querySelector('.app-header').getBoundingClientRect().top >= 0"));
+  await click('#theme-toggle');
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  assert.equal(await evaluate("document.querySelector('meta[name=theme-color]').content"), '#F4F1EA');
+  console.log(await capture('studio-mobile'));
+  await click('.section-nav [href="#pratiquer"]');
+  await until("document.querySelector('#studio-title').textContent === 'Pratiquer'");
+  // Tab follows the focused heading in a group, then Enter uses the same route as a tap.
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  assert.equal(await evaluate("document.activeElement.getAttribute('href')"), '#entrainement');
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await until("!document.querySelector('#entrainement').hidden");
+  await click('[data-mode=identify]');
+  const question = await evaluate("document.querySelector('#neck [data-mark=prompt]').dataset.position");
+  assert.equal(await evaluate("document.querySelector('#neck').classList.contains('vertical')"), true);
+  await evaluate('history.back()');
+  await until("document.querySelector('#studio-title').textContent === 'Pratiquer' && !document.querySelector('#accueil').hidden");
+  await evaluate('history.forward()');
+  await until("!document.querySelector('#entrainement').hidden");
+  assert.equal(await evaluate("document.querySelector('#neck [data-mark=prompt]').dataset.position"), question);
+  await viewport(1180, 880);
+  await until("!document.querySelector('#neck').classList.contains('vertical')");
+  await evaluate("location.hash = 'scales/boxes'");
+  await until("document.querySelectorAll('.shape-card').length === 2");
+  const sample = "(() => { const c = document.querySelector('.shape-card canvas'); return [...c.getContext('2d').getImageData(0,0,c.width,c.height).data].some((v,i,a) => i % 4 === 0 && v === COLOR && a[i+3] === 255); })()";
+  await until(sample.replace('COLOR', '184'));
+  await click('#theme-toggle');
+  await until(sample.replace('COLOR', '232'));
+  await click('#theme-toggle');
+  console.log(await capture('studio-desktop'));
+  await until("navigator.serviceWorker.controller && document.querySelector('#offline-status').textContent === 'Prêt hors ligne.'");
+  await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await cdp('Page.reload');
+  await until("document.querySelectorAll('.shape-card').length === 2");
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  console.log('Studio : premier lancement, navigation clavier et historique, thèmes, manche et hors ligne vérifiés.');
+}));

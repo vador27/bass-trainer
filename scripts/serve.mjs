@@ -9,7 +9,7 @@ const mime = {
 };
 const files = new Set([
   'index.html', 'assets/styles/app.css', 'js/app.js', 'js/trainer.js', 'js/practice.js',
-  'js/music.js', 'js/fretboard.js', 'js/metronome.js', 'js/flashcards.js', 'js/rhythm.js', 'js/notation-glyphs.js',
+  'js/music.js', 'js/fretboard.js', 'js/metronome.js', 'js/flashcards.js', 'js/rhythm.js', 'js/notation-glyphs.js', 'js/shell.js',
   'sw.js', 'manifest.webmanifest', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'assets/icons/apple-touch-icon.png', 'assets/licenses/notation-ofl.txt',
 ]);

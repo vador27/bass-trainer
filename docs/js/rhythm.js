@@ -176,6 +176,7 @@ export function setupRhythm(onStart) {
   let running = false;
   let generation = 0;
   let lastBar = -1;
+  let lastEvent = -1;
 
   function render(activeBar = -1, activeEvent = -1) {
     const paint = (bar, event = -1) => {
@@ -188,6 +189,7 @@ export function setupRhythm(onStart) {
       paint(activeBar, activeEvent);
     }
     lastBar = activeBar;
+    lastEvent = activeEvent;
   }
 
   function newRhythm() {
@@ -307,6 +309,7 @@ export function setupRhythm(onStart) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
+  window.addEventListener('studio-theme', () => render(lastBar, lastEvent));
   newRhythm();
   return { stop };
 }

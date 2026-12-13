@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { resolveRoute } from '../docs/js/shell.js';
+
+test('les liens de départ restent valides et le fragment conserve les détails', () => {
+  assert.deepEqual(resolveRoute('#scales/boxes'), { page: 'scales', group: 'explorer', detail: ['boxes'] });
+  assert.deepEqual(resolveRoute('#theorie/quinte-juste'), {
+    page: 'theorie', group: 'apprendre', detail: ['quinte-juste'],
+  });
+  assert.equal(resolveRoute('#entrainement').group, 'pratiquer');
+  assert.equal(resolveRoute('#tempo').page, 'tempo');
+});
+
+test('l’accueil et ses catégories ont une destination stable', () => {
+  assert.deepEqual(resolveRoute('#pratiquer'), { page: 'accueil', group: 'pratiquer', detail: [] });
+  assert.deepEqual(resolveRoute(''), { page: 'accueil', group: null, detail: [] });
+  assert.deepEqual(resolveRoute('#inexistant'), resolveRoute(''));
+});

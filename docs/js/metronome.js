@@ -68,7 +68,7 @@ export function setupMetronome(onStart = () => {}) {
   const accent = get('accent');
   const swing = get('swing');
   const play = get('play');
-  const tab = document.querySelector('[data-view="tempo"]');
+  const tab = document.querySelector('[data-group="pratiquer"]');
   const lamps = get('beats');
   const pendulum = get('pendulum');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -196,7 +196,7 @@ export function setupMetronome(onStart = () => {}) {
       await audio.resume();
       if (attempt !== generation) return;
       tab.setAttribute('data-playing', '');
-      tab.setAttribute('aria-label', 'Tempo, métronome en marche');
+      tab.setAttribute('aria-label', 'Pratiquer, métronome en marche');
       nextBeat = 0;
       lastAt = undefined;
       nextSide = -1;

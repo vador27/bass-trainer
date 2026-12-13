@@ -1,6 +1,6 @@
 # Bass Trainer — chantier Analog Studio
 
-Branche de travail `studio-next`. La version de référence publique est la 0.6.0 (`6295c1e`).
+Version 0.7.0 préparée sur `studio-next`. La version de référence antérieure est la 0.6.0 (`6295c1e`).
 La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle est livrée.
 
 | Phase | État | Critère de passage |
@@ -13,7 +13,7 @@ La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle 
 | 6. Composition Lab | Noyau validé | Progression et basse éditables, lecteur, bibliothèque et exports JSON/MIDI. |
 | 7. Backing Tracks | Noyau validé | 14 styles distincts, contrôles de lecture, export et projet partagé avec le Lab. |
 | 8. Outils musicaux | Noyau validé | Accordeur, recherche/analyse, transposition, cycle, intervalles, manche et accès Tap Tempo. |
-| 9. PWA et validation finale | En cours | Sauvegarde portable, installation, mise à jour, hors ligne, parcours débutant et publication vérifiée. |
+| 9. PWA et validation finale | Noyau validé dans Chrome | Sauvegarde portable, manifeste, mise à jour manuelle, 13 vues hors ligne et parcours débutant. |
 
 ## Audit de départ
 
@@ -38,3 +38,12 @@ Consigner les tests réellement exécutés et les lacunes de chaque phase. Garde
 - Phase 6 : 44 tests Node au cumul et `node scripts/check-composition.mjs`. La grille et la tablature partagent les mêmes événements. Test Chrome de génération, annulation et rétablissement, lecture, export JSON et MIDI, et réouverture. La structure MIDI, le tempo et la signature sont vérifiés au niveau des octets. L’ouverture dans une station audio externe et les exports WAV/imprimables restent à traiter.
 - Phase 7 : 46 tests Node au cumul et `node scripts/check-backing.mjs`. Batterie et accompagnement diffèrent entre les 14 styles, et les accents de groupe sont conservés en 7/8. Parcours Chrome du Blues 12 mesures, de l’écoute et des accords jusqu’au Lab. Les fichiers JSON conservent l’arrangement et le MIDI du backing exporte les pistes audibles.
 - Phase 8 : 49 tests Node au cumul et `node scripts/check-tools.mjs`. Les tests distinguent la quarte augmentée de la quinte diminuée, valident les hypothèses d’accord et de tonalité et contrôlent le B0 en présence d’harmoniques. Chrome vérifie le B0 à partir d’un flux sonore simulé et la libération de la piste à la sortie. Un essai de la prise micro sur iPhone physique reste nécessaire.
+- Phase 9 : 52 tests Node et neuf parcours Chrome. Le test PWA démarre à 320 px, vérifie le premier exercice B/E, l’orientation manuelle, la mise à jour sans rechargement forcé, la fusion et le rechargement hors ligne sur 13 vues. Les captures clair/sombre et les vues mobiles des parcours ont également été examinées.
+
+## Suite du cahier des charges
+
+- Étendre le corpus de théorie et les visualiseurs spécialisés au-delà des 25 fiches et des 203 questions de départ.
+- Compléter la dictée combinée hauteur et rythme, les réponses en notation, les variantes d’écoutes limitées et les transcriptions accompagnées. L’écoute, la dictée par grille et le contrôle des frappes existent déjà.
+- Approfondir les fonctions harmoniques et la sélection groupée du Lab, les réglages fins de génération, les transpositions guidées par une tonalité cible et les variantes stylistiques de Backing Tracks.
+- Ajouter les exports WAV et de tablature imprimable. Importer les fichiers MIDI produits dans un logiciel externe pour une vérification indépendante des tests d’octets.
+- Valider sur de vrais appareils iPhone/Safari et Android l’installation, les transitions audio au changement d’application, le microphone et la calibration en conditions réelles. Chrome a été testé sur ordinateur et en émulation de tailles mobiles.

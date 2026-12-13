@@ -1,8 +1,12 @@
-# Bass Trainer
+# Bass Trainer 0.7.0
 
-Application web installable pour travailler le manche d’une basse à quatre ou cinq cordes. Les notes s’affichent en notation anglaise. Le premier exercice couvre B et E, de la case 0 à la case 12, en mode mixte, sur une basse à cinq cordes en accordage standard.
+Studio de pratique pour basse quatre ou cinq cordes. L’interface et les explications sont en français, avec les notes et le vocabulaire musical en anglais.
 
-[Ouvrir Bass Trainer](https://vador27.github.io/bass-trainer/)
+[Ouvrir Bass Trainer sur GitHub Pages](https://vador27.github.io/bass-trainer/)
+
+## Première session
+
+Dans **Pratiquer → Manche**, commence avec une basse cinq cordes en Standard, les cordes B et E et les cases 0 à 12. Le mode mixte alterne l’identification des notes et leur recherche. La difficulté tient compte des résultats récents et les positions difficiles reviennent plus souvent. **Nouvelle session** remet le score courant à zéro. L’historique et les réglages sont conservés.
 
 | Accordage | 4 cordes | 5 cordes |
 | --- | --- | --- |
@@ -10,35 +14,35 @@ Application web installable pour travailler le manche d’une basse à quatre ou
 | Drop D | D–A–D–G | B–D–A–D–G |
 | E♭ Standard | E♭–A♭–D♭–G♭ | B♭–E♭–A♭–D♭–G♭ |
 
-Dans **Visuels**, **Scales** affiche les notes ou les **Scale Degrees** de onze gammes sur toutes les cordes et les cases 0 à 24. La sélection inclut **Major Blues**, **Minor Blues** et **Mixolydian**. **Shapes** présente des diagrammes individuels calculés pour l’accordage choisi, classés en **Intervals**, **Triads**, **Arpeggios** et **Box Patterns**. La case **f** indique la **Root**. Les autres cases sont relatives à **f** et se déplacent avec elle sur les mêmes cordes.
+Le bouton de thème bascule entre les deux palettes Analog Studio. Dans **Réglages → Affichage**, tu peux imposer une orientation à tous les manches. En mode automatique, ils suivent la largeur de l’écran. Les limites de la zone de travail s’appliquent à l’exercice d’identification et de recherche.
 
-Sur écran étroit, les manches s’affichent à la verticale dans le défilement de la page. Sur écran large, ils passent à l’horizontale. Les zones de travail s’appliquent uniquement à l’entraînement de reconnaissance des notes. **Théorie** propose des exemples reliés aux visualiseurs et des cartes mémo qui remettent en circulation les réponses à revoir.
+## Les quatre sections
 
-Dans **Rythme**, lis de une à huit mesures en 4/4 sur une portée à une ligne. Les boutons **+** et **−** changent le nombre de mesures en conservant celles qui restent. **Nouveau rythme** régénère toutes les mesures selon le niveau choisi. **Écouter** joue les notes en clics, avec un décompte facultatif. Les contours de notation proviennent de Bravura 1.392, sous [licence SIL Open Font License](docs/assets/licenses/notation-ofl.txt).
+- **Apprendre** réunit l’encyclopédie, les quatre parcours guidés, le quiz et la formation auditive. Le premier corpus contient 25 notions et 203 questions, avec favoris, historique et reprise des erreurs. Les exercices audio couvrent huit familles, dont les intervalles, les modes, les progressions et la transcription de basse.
+- **Pratiquer** réunit le manche, le Rhythm Trainer et le métronome. Dans le Rhythm Trainer, choisis une à huit mesures, un niveau et l’une des huit signatures. Écoute une plage ou frappe après le décompte avec le pad ou la barre d’espace. L’évaluation distingue attaques appariées, manquantes et en trop, et calcule le décalage et la variabilité. Calibre les frappes si nécessaire dans les réglages de lecture. Dans le métronome, règle le BPM directement ou avec **Tap Tempo**. Le pendule suit les clics avec une amplitude large de 52° de chaque côté. Le mode automatique tient compte de la préférence système de mouvement réduit.
+- **Explorer** donne accès à 11 gammes et 26 formes avec tracés, ainsi qu’aux dix entrées d’outils musicaux. Choisis les **Notes** ou les **Scale Degrees** dans le visualiseur. Les formes se calculent à partir de leur **Root**, notée **f** dans les diagrammes relatifs. Dans l’accordeur, le microphone est activé sur demande. Si tu ne peux pas l’activer, écoute la corde de référence.
+- **Créer** réunit le Composition Lab, les Backing Tracks et les projets sauvegardés. Charge une progression, édite les accords et la ligne, puis compare la grille et la tablature. Le Lab sauvegarde les modifications appliquées et permet d’annuler ou de rétablir. Dans les Backing Tracks, la basse témoin est coupée par défaut. Tu peux écouter en boucle, ouvrir le projet dans le Lab et poursuivre l’édition.
 
-Dans **Tempo**, règle les BPM au clavier ou avec **Tap Tempo**, puis démarre le métronome. Le pendule suit la même horloge que les clics, avec une amplitude normale de 52° de chaque côté. Le réglage automatique respecte la préférence de mouvement de l’appareil. Le tempo, la mesure et l’amplitude sont mémorisés. Le son continue pendant la navigation entre les sections de l’application et s’arrête si elle passe en arrière-plan.
+Les contours de notation rythmique proviennent de Bravura 1.392, sous [licence SIL Open Font License](docs/assets/licenses/notation-ofl.txt).
 
-## Développement local
+## Installation et données
 
-Avec Node.js 22 ou une version ultérieure, exécuter `npm start` puis ouvrir [l’application locale](http://127.0.0.1:4173/). Exécuter `npm test` pour vérifier les règles d’entraînement, les accordages, les formes et le rythme. Le projet n’a aucune dépendance à installer.
+Sur iPhone, ouvre le site dans Safari puis choisis **Partager → Sur l’écran d’accueil**. Sur ordinateur et Android, le menu du navigateur peut proposer l’installation. Ouvre l’application en ligne une première fois et attends **Prêt hors ligne**. Les exemples audio sont générés sur l’appareil. Les liens de références externes nécessitent Internet.
 
-- `docs/` contient le site publié, avec `index.html`, le manifeste et le service worker à sa racine.
-- `docs/js/` regroupe les modules de l’application. `trainer.js` et `music.js` contiennent les règles de notes et de théorie musicale, et `fretboard.js` le rendu commun des manches.
-- `docs/assets/` contient les styles et les icônes.
-- `scripts/` et `test/` contiennent le serveur local et les tests.
+Quand une mise à jour est disponible, termine ta session et applique tes modifications en cours dans le Lab. Choisis ensuite **Mettre à jour**. Si ton ancienne version ne présente pas encore le bouton, ferme tous les onglets ou fenêtres de Bass Trainer, puis rouvre le site.
 
-## Publication sur GitHub Pages
+Dans **Réglages → Sauvegarde locale**, exporte un JSON global pour transférer tes données. La fusion conserve les réglages locaux, combine l’historique disponible et garde les deux versions d’un projet en conflit. L’option de remplacement s’applique aux domaines présents dans le fichier. Le stockage dépend du navigateur utilisé et peut être effacé.
 
-Le dépôt public [vador27/bass-trainer](https://github.com/vador27/bass-trainer) publie le dossier `/docs` de la branche `main` à chaque mise à jour de cette branche.
+Le Composition Lab et les Backing Tracks exportent aussi des projets individuels JSON et des fichiers MIDI. Le format projet version 1 conserve l’accordage, le doigté, les réglages, les pistes et les événements. Les positions et durées sont en ticks, à raison de 480 ticks par noire. Le MIDI de type 1 conserve le tempo, la signature, les hauteurs, les durées et les pistes. Les doigtés se récupèrent depuis le JSON.
 
-1. Modifier les fichiers et exécuter `npm test`.
-2. Si un fichier servi a changé, incrémenter la version du cache dans `docs/sw.js`. Si un fichier servi a été ajouté ou déplacé, mettre à jour la liste du cache et celle du serveur local.
-3. Envoyer les changements sur `main` et vérifier le déploiement dans l’onglet **Actions** du dépôt.
+## Développement et validation
 
-Sur iPhone, ouvrir le site dans Safari, puis **Partager → Sur l’écran d’accueil → Ouvrir comme app web → Ajouter**. Ouvrir l’app installée pendant que l’iPhone est connecté et attendre « Prêt hors ligne ». Pour activer une mise à jour déjà téléchargée, fermer les onglets et fenêtres de l’application, puis la rouvrir.
+Avec Node.js 22 ou plus récent, lancer `npm start` et ouvrir [l’application locale](http://127.0.0.1:4173/). Le projet s’exécute sans dépendance npm. Lancer `npm test` pour les règles musicales, les positions, le rythme, les évaluations, les projets et les sauvegardes. Les scripts `scripts/check-*.mjs` utilisent Chrome installé sur l’ordinateur. La variable `BASS_CHROME` peut indiquer son exécutable.
 
-## Progression
+- `docs/index.html`, `docs/manifest.webmanifest` et `docs/sw.js` forment la PWA publiée.
+- `docs/js/music.js`, `timeline.js`, `audio.js`, `player.js` et `fretboard.js` fournissent le calcul musical, le temps, le transport et le rendu communs.
+- Les autres modules de `docs/js/` définissent les écrans, les catalogues et leurs données. `docs/assets/` contient les styles, les icônes et les licences.
+- `test/` contient les tests de calcul et de données. `scripts/` contient le serveur local et les tests de parcours Chrome.
+- [ROADMAP.md](ROADMAP.md) décrit les contrôles par phase et le travail restant, dont la validation sur iPhone physique.
 
-L’historique est propre au nombre de cordes, à l’accordage, à l’étendue, aux cordes actives et au mode. Les questions sont tirées au hasard et les erreurs augmentent le poids des positions à revoir. L’app augmente la difficulté à partir de 10 réussites sur 12 et la réduit à 6 réussites sur 12 ou moins. Une réponse dévoilée compte comme une tentative incorrecte. Dans la recherche avancée, toutes les bonnes cases doivent être cochées, sans case supplémentaire. Les réglages et les résultats restent dans le navigateur de l’appareil utilisé. Effacer ses données locales réinitialise la progression.
-
-**Nouvelle session** remet à zéro le score de session de l’entraîneur de notes et conserve les réglages, la difficulté et l’historique.
+Le dépôt [vador27/bass-trainer](https://github.com/vador27/bass-trainer) déploie `main:/docs` sur GitHub Pages. Pour une modification servie, incrémenter la version du cache dans `docs/sw.js`. Ajouter les nouvelles ressources à la liste du service worker et à celle de `scripts/serve.mjs`. Vérifier les tests, le workflow Pages et la version affichée par le site public.

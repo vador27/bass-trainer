@@ -1,6 +1,7 @@
 import { audition } from './audio.js';
 import { createFretboard } from './fretboard.js';
 import { chordVoicing, midiName, parseChord, parsePitch, ROOTS, SCALES, spellDegree } from './music.js';
+import { neckOrientation } from './orientation.js';
 import { button, createPlayer, field, node, numberInput, phraseScore, select } from './player.js';
 import { chordContext } from './project.js';
 import { CIRCLE, chordCandidates, diatonicChords, intervalBetween, keyCandidates, scaleCandidates, transposePitch } from './tool-model.js';
@@ -34,7 +35,7 @@ function fretboard(root, settings, pick, describe, max = 12) {
   function build() {
     const instrument = settings();
     const strings = instrumentStrings(instrument);
-    board.build({ ...instrument, strings: strings.map(string => string.id), min: 0, max }, 'vertical');
+    board.build({ ...instrument, strings: strings.map(string => string.id), min: 0, max }, neckOrientation());
     paint();
   }
   build();

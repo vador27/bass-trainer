@@ -34,6 +34,7 @@ const ICONS = {
   disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 12a5 5 0 0 1 5-5m5 5a5 5 0 0 1-5 5',
   tool: 'M14 7l3 3 4-4c1 4-2 8-6 8h-2L6 21l-3-3 7-7V9c0-4 4-7 8-6z',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2m7-10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+  settings: 'M10 3h4l1 3 3 1 3 4-2 3v3l-3 3-3-1-3 2-4-2-1-3-2-2 1-4 3-1 1-3zm2 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   moon: 'M21 15A9 9 0 0 1 9 3a9 9 0 1 0 12 12z',
 };
 
@@ -55,6 +56,7 @@ function availableGroups() {
 
 export function resolveRoute(hash) {
   const [name, ...detail] = hash.replace(/^#/, '').split('/');
+  if (name === 'reglages') return { page: name, group: null, detail: [] };
   const groups = availableGroups();
   if (groups.some(group => group.id === name)) return { page: 'accueil', group: name, detail: [] };
   const group = groups.find(entry => entry.links.some(([href]) => href.split('/')[0] === name));
@@ -66,6 +68,8 @@ export function setupShell() {
   const hub = document.getElementById('studio-groups');
   const title = document.getElementById('studio-title');
   const toggle = document.getElementById('theme-toggle');
+  const preferences = document.getElementById('preferences-link');
+  preferences.replaceChildren(icon('settings'));
   const header = document.querySelector('.app-header');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const groups = availableGroups();
@@ -97,6 +101,8 @@ export function setupShell() {
   });
 
   function update(route) {
+    if (route.page === 'reglages') preferences.setAttribute('aria-current', 'page');
+    else preferences.removeAttribute('aria-current');
     for (const tab of tabs) {
       if (tab.dataset.group === route.group) tab.setAttribute('aria-current', route.page === 'accueil' ? 'page' : 'true');
       else tab.removeAttribute('aria-current');

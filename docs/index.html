@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121212">
-  <meta name="description" content="Travaille les notes du manche sur une basse à quatre ou cinq cordes.">
+  <meta name="description" content="Travaille le manche, le rythme, l’oreille et la théorie musicale sur une basse à quatre ou cinq cordes.">
   <title>Bass Trainer</title>
   <link rel="icon" href="./assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
@@ -21,9 +21,17 @@
   <main class="layout">
     <header class="app-header">
       <h1><a href="#accueil">Bass Trainer</a></h1>
-      <button type="button" id="theme-toggle" aria-label="Activer le thème clair" class="theme-toggle secondary">☼</button>
+      <div class="header-tools">
+        <button type="button" id="theme-toggle" aria-label="Activer le thème clair" class="theme-toggle secondary">☼</button>
+        <a href="#reglages" id="preferences-link" class="theme-toggle secondary" aria-label="Réglages">⚙</a>
+      </div>
       <nav aria-label="Sections principales" class="section-nav"></nav>
     </header>
+
+    <aside id="update-notice" class="update-notice" hidden>
+      <span>Nouvelle version disponible.</span>
+      <button type="button" id="update-activate" class="secondary">Mettre à jour</button>
+    </aside>
 
     <section id="accueil" class="studio-home" aria-labelledby="studio-title">
       <h2 id="studio-title" tabindex="-1">Analog Studio</h2>
@@ -196,6 +204,11 @@
       <div id="tools-content"></div>
     </section>
 
+    <section id="reglages" class="theory" aria-labelledby="preferences-title" hidden>
+      <h2 id="preferences-title" tabindex="-1">Réglages</h2>
+      <div id="preferences-content"></div>
+    </section>
+
     <section id="composition" class="theory" aria-labelledby="composition-title" hidden>
       <h2 id="composition-title" tabindex="-1">Composition Lab</h2>
       <div id="composition-content"></div>
@@ -249,6 +262,7 @@
           <p id="rhythm-tap-count" class="muted"></p><p id="rhythm-result" role="status"></p></div>
       </div>
       <div id="rhythm-score" class="rhythm-score" aria-label="Rythme en 4/4"></div>
+      <p id="rhythm-history" class="muted"></p>
       <details class="player-details">
         <summary>Réglages de lecture et calibration</summary>
         <div class="player-settings">
@@ -319,6 +333,7 @@
     <footer class="muted">
       <span id="storage-status">Progression enregistrée sur cet appareil.</span>
       <span id="offline-status"></span>
+      <span>Bass Trainer 0.7.0</span>
     </footer>
     <noscript>Active JavaScript pour utiliser l’entraîneur.</noscript>
   </main>

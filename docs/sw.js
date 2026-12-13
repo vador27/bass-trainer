@@ -1,6 +1,6 @@
 const base = new URL('./', self.location.href);
 const cachePrefix = 'angle-mort/' + base.pathname + '/';
-const version = cachePrefix + '17';
+const version = cachePrefix + '18';
 const assets = [
   './index.html', './assets/styles/app.css', './js/app.js', './js/trainer.js',
   './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js', './js/shell.js',
@@ -11,10 +11,15 @@ const assets = [
   './js/project.js', './js/composition.js', './js/midi.js', './js/download.js',
   './js/backing-model.js', './js/backing.js',
   './js/tool-model.js', './js/tools.js', './js/tuner.js',
+  './js/backup.js', './js/orientation.js', './js/preferences.js', './js/pwa.js',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/apple-touch-icon.png',
 ];
 const entries = assets.map(path => new URL(path, base).href);
 const entrySet = new Set(entries);
+
+self.addEventListener('message', event => {
+  if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
+});
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(

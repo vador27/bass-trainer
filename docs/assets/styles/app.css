@@ -91,7 +91,11 @@ h1, h2, h3 { line-height: 1.2; }
   margin-inline-end: auto;
 }
 .app-header h1 a { display: block; color: var(--ink); text-decoration: none; }
-.theme-toggle { display: grid; place-items: center; width: 44px; padding: 0; order: 2; }
+.header-tools { display: flex; gap: 6px; order: 2; }
+.header-tools .theme-toggle { display: grid; place-items: center; min-height: 44px; width: 44px; padding: 0; text-decoration: none; color: var(--ink); }
+.header-tools a[aria-current] { color: var(--accent); border-color: var(--accent); }
+.update-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-bottom: 1px solid var(--line); }
+.backup-pending { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
 .studio-icon {
   width: 19px; height: 19px; flex: 0 0 auto; fill: none;
   stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
@@ -598,6 +602,10 @@ footer { border-top: 1px solid var(--line); padding-block: 12px; display: flex; 
   .rhythm-score { grid-template-columns: minmax(0, 1fr); }
   .rhythm-score canvas { max-height: none; }
   .sidebar { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 380px) {
+  .section-nav .studio-icon { display: none; }
+  .section-nav a { font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   button:enabled:active { transform: none; }

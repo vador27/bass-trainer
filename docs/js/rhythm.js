@@ -1,6 +1,7 @@
 import { clampBpm } from './metronome.js';
 import { audibleTime, claimAudio, createTransport, openAudio, releaseAudio, scheduleClick } from './audio.js';
 import { RHYTHM_GLYPHS } from './notation-glyphs.js';
+import { RHYTHM_HISTORY } from './backup.js';
 import { assessTaps, attackTimes, studyMeasure, studyScore } from './rhythm-study.js';
 import { METERS, meterSpec, ticksToSeconds } from './timeline.js';
 
@@ -210,6 +211,7 @@ export function setupRhythm(onStart) {
   const tapping = pad.parentElement;
   const result = get('result');
   const offsetText = get('offset');
+  const history = get('history');
   const sounds = new Set();
   let measures = [];
   let canvases = [];
@@ -225,6 +227,17 @@ export function setupRhythm(onStart) {
   const last = () => Number(lastBar.value) || 0;
   const range = () => measures.slice(first(), last() + 1);
   const updateOffset = () => { offsetText.textContent = 'Décalage compensé : ' + millisecond(offset); };
+  function readAttempts() {
+    try {
+      const value = JSON.parse(localStorage.getItem(RHYTHM_HISTORY));
+      return Array.isArray(value) ? value : [];
+    } catch { return []; }
+  }
+  function showAttempts(rows = readAttempts()) {
+    const items = rows.filter(row => row?.meter === meter.value && row.level === level.value
+      && Number.isFinite(row.matched) && Number.isFinite(row.missing)).slice(-5);
+    history.textContent = items.length ? 'Dernières reproductions · ' + items.map(row => row.matched + '/' + (row.matched + row.missing)).join(' · ') : '';
+  }
 
   function render(activeBar = -1, activeEvent = -1, force = false) {
     if (!force && activeBar === lastPaint && activeEvent === lastEvent) return;
@@ -311,6 +324,7 @@ export function setupRhythm(onStart) {
     status.textContent = result.textContent = '';
     render(-1, -1, true);
     setPlayback();
+    showAttempts();
   }
 
   function stopRecording() {
@@ -359,6 +373,10 @@ export function setupRhythm(onStart) {
     const gaps = times.slice(1).map((time, index) => time - times[index]);
     const tolerance = Math.min(.15, .45 * Math.min(60 / current.score.bpm, ...gaps));
     const stats = assessTaps(times, taps, tolerance, offset);
+    const attempts = [...readAttempts().slice(-99), { at: Date.now(), meter: meter.value, level: level.value,
+      matched: stats.matched, missing: stats.missing, extra: stats.extra, absolute: stats.absolute }];
+    try { localStorage.setItem(RHYTHM_HISTORY, JSON.stringify(attempts)); } catch {}
+    showAttempts(attempts);
     const drift = stats.bias === null ? '' : ' Décalage moyen : ' + millisecond(Math.abs(stats.bias))
       + (stats.bias < -.005 ? ' en avance.' : stats.bias > .005 ? ' en retard.' : '.');
     const variation = stats.spread === null ? '' : ' Variabilité : ' + millisecond(stats.spread) + '.';

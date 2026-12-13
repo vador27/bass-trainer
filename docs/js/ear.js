@@ -2,6 +2,7 @@ import { audition } from './audio.js';
 import { earExercise, earLevel, FAMILIES, gradeSequence, INTERVAL_CHOICES, recordEar } from './ear-model.js';
 import { createFretboard } from './fretboard.js';
 import { midiName, ROOTS } from './music.js';
+import { neckOrientation } from './orientation.js';
 import { button, checkbox, createPlayer, field, node, numberInput, phraseScore, select } from './player.js';
 import { instrumentStrings } from './trainer.js';
 
@@ -23,6 +24,7 @@ export function setupEar(container, settings) {
   let answer = [];
   let done = false;
   let board;
+  let resizeBoard = () => {};
   const player = createPlayer();
   const responsePlayer = createPlayer();
   const family = select(Object.entries(FAMILIES).map(([key, [name]]) => [key, name]));
@@ -125,6 +127,7 @@ export function setupEar(container, settings) {
     answer = [];
     done = false;
     board = undefined;
+    resizeBoard = () => {};
     if (item.choices) {
       const choices = node('div', '', 'quiz-choices');
       for (const [value, label] of item.choices) choices.append(button(label, () => check(value === item.answer, item.answer, label)));
@@ -214,7 +217,8 @@ export function setupEar(container, settings) {
       board = createFretboard(neck, chooser, null, cell => add(cell.midi));
       const strings = instrumentStrings(instrument);
       const max = Math.min(24, Math.max(12, item.reference + 12 - strings.at(-1).midi));
-      board.build({ ...instrument, min: 0, max, strings: strings.map(string => string.id) }, 'vertical');
+      resizeBoard = () => { board.build({ ...instrument, min: 0, max, strings: strings.map(string => string.id) }, neckOrientation()); show(); };
+      resizeBoard();
     } else {
       chooser.classList.toggle('ear-keys', piano);
       for (let step = 0; step <= 12; step += 1) {
@@ -230,5 +234,5 @@ export function setupEar(container, settings) {
 
   family.addEventListener('change', showSetup);
   showSetup();
-  return { stop };
+  return { stop, resize: () => resizeBoard() };
 }

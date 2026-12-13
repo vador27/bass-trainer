@@ -3,6 +3,7 @@ import { download } from './download.js';
 import { createFretboard } from './fretboard.js';
 import { midiName, parseChord, ROOTS } from './music.js';
 import { midiFile } from './midi.js';
+import { neckOrientation } from './orientation.js';
 import { button, checkbox, createPlayer, field, node, numberInput, select } from './player.js';
 import { chordContext, PRESETS, projectFile, projectScore } from './project.js';
 import { METERS, meterSpec } from './timeline.js';
@@ -12,6 +13,7 @@ export function setupBacking(container, library, instrument) {
   let project;
   let selectedChord = -2;
   let board;
+  let neckLayout;
   let buttons = [];
   const current = node('p', '', 'backing-current');
   current.setAttribute('aria-live', 'off');
@@ -79,10 +81,12 @@ export function setupBacking(container, library, instrument) {
   function paintChord() {
     if (!project) return;
     const chord = parseChord(project.chords[selectedChord]?.symbol ?? '');
-    if (!board) {
+    const orientation = neckOrientation();
+    if (!board || neckLayout !== orientation) {
+      neckLayout = orientation;
       const strings = instrumentStrings(project);
-      board = createFretboard(neck, scroll, null);
-      board.build({ ...project, min: 0, max: 12, strings: strings.map(string => string.id) }, matchMedia('(max-width: 680px)').matches ? 'vertical' : 'horizontal');
+      board ??= createFretboard(neck, scroll, null);
+      board.build({ ...project, min: 0, max: 12, strings: strings.map(string => string.id) }, orientation);
     }
     board.paint(cell => {
       const { mark, chordDegree } = chordContext(project, chord, cell.midi);
@@ -100,8 +104,8 @@ export function setupBacking(container, library, instrument) {
         meter: meter.value, bars: number(bars, 4), preset: preset.value, fills: fills.checked, intensity: number(intensity, 80) / 100,
         density: Number(density.value), bass: bass.checked, harmony: harmony.checked, drums: drums.checked, source: base });
       selectedChord = -2;
-      board = undefined;
       neck.replaceChildren();
+      neckLayout = undefined;
       playback.hidden = false;
       buttons = project.chords.map(chord => node('span', chord.symbol, 'backing-chord'));
       progression.replaceChildren(...buttons);
@@ -127,5 +131,6 @@ export function setupBacking(container, library, instrument) {
     source.value = [...source.options].some(option => option.value === previous) ? previous : '';
     setSource();
     if (!project) generate(false);
+    if (visual.open) paintChord();
   } };
 }

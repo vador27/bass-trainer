@@ -13,6 +13,9 @@ import { setupEar } from './ear.js';
 import { setupComposition } from './composition.js';
 import { setupBacking } from './backing.js';
 import { setupTools } from './tools.js';
+import { neckOrientation } from './orientation.js';
+import { setupPreferences } from './preferences.js';
+import { setupOffline } from './pwa.js';
 
 const STORAGE_KEY = 'angle-mort.bass-trainer.v1';
 const byId = id => document.getElementById(id);
@@ -34,7 +37,7 @@ const form = byId('settings');
 const zone = byId('zone-settings');
 const setup = byId('setup-area');
 const narrowManche = matchMedia('(max-width: 680px)');
-const orientation = () => narrowManche.matches ? 'vertical' : 'horizontal';
+const orientation = neckOrientation;
 const resetDialog = byId('reset-dialog');
 const modes = byId('mode-selector').querySelectorAll('button');
 const percent = new Intl.NumberFormat('fr-CA', { style: 'percent' });
@@ -332,7 +335,7 @@ function renderView(moveFocus = false) {
   const titles = {
     accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title', quiz: 'quiz-title',
     rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title', composition: 'composition-title', 'mes-compositions': 'library-title',
-    backing: 'backing-title', outils: 'tools-title',
+    backing: 'backing-title', outils: 'tools-title', reglages: 'preferences-title',
   };
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
   setup.hidden = current !== 'entrainement' && current !== 'scales';
@@ -363,13 +366,16 @@ const backing = setupBacking(byId('backing-content'), composition, () => state.s
 const musicTools = setupTools(byId('tools-content'), () => state.settings);
 setupFlashcards();
 practice.setOrientation(orientation());
-narrowManche.addEventListener('change', () => {
+function refreshOrientation() {
   theory.resize();
   practice.setOrientation(orientation());
   board.build(state.settings, orientation());
   renderFrets();
   if (item.type === 'identify' || (result && item.type === 'locate')) board.reveal(item.cells[0].id);
-});
+  ear.resize();
+}
+narrowManche.addEventListener('change', refreshOrientation);
+setupPreferences(byId('preferences-content'), refreshOrientation);
 const compactSetup = matchMedia('(max-width: 560px)');
 function syncSetup() { setup.open = !compactSetup.matches; }
 syncSetup();
@@ -395,17 +401,4 @@ reveal.addEventListener('click', () => {
 });
 check.addEventListener('click', () => finish(selected));
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  const status = byId('offline-status');
-  navigator.serviceWorker.register('./sw.js').then(registration => {
-    const worker = registration.installing;
-    worker?.addEventListener('statechange', () => {
-      if (worker.state === 'redundant' && !registration.active) status.textContent = 'Mode hors ligne indisponible.';
-    });
-    return navigator.serviceWorker.ready;
-  }).then(() => {
-    status.textContent = 'Prêt hors ligne.';
-  }).catch(() => {
-    status.textContent = 'Mode hors ligne indisponible.';
-  });
-}
+setupOffline(byId('offline-status'), byId('update-notice'), byId('update-activate'));

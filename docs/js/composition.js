@@ -3,6 +3,7 @@ import { download, readSmallFile } from './download.js';
 import { createFretboard } from './fretboard.js';
 import { midiName, parseChord, ROOTS, SCALES } from './music.js';
 import { midiFile } from './midi.js';
+import { neckOrientation } from './orientation.js';
 import { button, createPlayer, field, node, numberInput, select } from './player.js';
 import { bassIdea, chordContext, fingerings, IDEA_MODES, importProject, loadProjects, newProject, presetChords,
   PRESETS, PROJECT_KEY, projectFile, projectLength, projectScore, validateProject } from './project.js';
@@ -18,7 +19,8 @@ const group = (...controls) => {
 };
 
 export function setupComposition(lab, library, settings) {
-  let projects = loadProjects(localStorage);
+  let projects = [];
+  try { projects = loadProjects(localStorage); } catch {}
   let current;
   let measure = 0;
   let chordIndex = -1;
@@ -243,7 +245,7 @@ export function setupComposition(lab, library, settings) {
     help.addEventListener('toggle', () => {
       if (!help.open || neck.firstElementChild) return;
       const strings = instrumentStrings(current);
-      board.build({ ...current, min: 0, max: 12, strings: strings.map(item => item.id) }, matchMedia('(max-width: 680px)').matches ? 'vertical' : 'horizontal');
+      board.build({ ...current, min: 0, max: 12, strings: strings.map(item => item.id) }, neckOrientation());
       board.paint(cell => {
         const context = chordContext(current, chord, cell.midi);
         return { enabled: true, mark: context.mark === 'root' ? 'root' : context.mark === 'chord' ? 'note' : '',

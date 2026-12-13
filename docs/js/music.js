@@ -43,6 +43,10 @@ export const CHORDS = {
   dim7: { label: 'Diminished Seventh', degrees: ['1', '♭3', '♭5', '♭♭7'], steps: [0, 3, 6, 9] },
   mmaj7: { label: 'Minor–Major Seventh', degrees: ['1', '♭3', '5', '7'], steps: [0, 3, 7, 11] },
   add9: { label: 'Add9', degrees: ['1', '3', '5', '9'], steps: [0, 4, 7, 14] },
+  '11': { label: 'Dominant Eleventh', degrees: ['1','3','5','♭7','9','11'], steps: [0,4,7,10,14,17] },
+  '13': { label: 'Dominant Thirteenth', degrees: ['1','3','5','♭7','9','11','13'], steps: [0,4,7,10,14,17,21] },
+  maj9: { label: 'Major Ninth', degrees: ['1','3','5','7','9'], steps: [0,4,7,11,14] },
+  m9: { label: 'Minor Ninth', degrees: ['1','♭3','5','♭7','9'], steps: [0,3,7,10,14] },
   '9': { label: 'Dominant Ninth', degrees: ['1', '3', '5', '♭7', '9'], steps: [0, 4, 7, 10, 14] },
 };
 
@@ -85,6 +89,7 @@ export const SCALES = {
   'minor-blues': { name: 'Minor Blues', degrees: ['1', '♭3', '4', '♭5', '5', '♭7'], steps: [0, 3, 5, 6, 7, 10] },
   'major-blues': { name: 'Major Blues', degrees: ['1', '2', '♭3', '3', '5', '6'], steps: [0, 2, 3, 4, 7, 9] },
   mixolydian: { name: 'Mixolydian', degrees: ['1', '2', '3', '4', '5', '6', '♭7'], steps: [0, 2, 4, 5, 7, 9, 10] },
+  locrian: { name: 'Locrian', degrees: ['1', '♭2', '♭3', '4', '♭5', '♭6', '♭7'], steps: [0, 1, 3, 5, 6, 8, 10] },
   dorian: { name: 'Dorian', degrees: ['1', '2', '♭3', '4', '5', '6', '♭7'], steps: [0, 2, 3, 5, 7, 9, 10] },
   'harmonic-minor': { name: 'Harmonic Minor', degrees: ['1', '2', '♭3', '4', '5', '♭6', '7'], steps: [0, 2, 3, 5, 7, 8, 11] },
   phrygian: { name: 'Phrygian', degrees: ['1', '♭2', '♭3', '4', '5', '♭6', '♭7'], steps: [0, 1, 3, 5, 7, 8, 10] },

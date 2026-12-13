@@ -24,9 +24,28 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   console.log(await capture('accordeur-mobile'));
   await evaluate("location.hash = 'outils/gammes'");
   await until("window.testTracks[0].readyState === 'ended'");
+  await until("document.querySelector('#finder-notes')");
+  const analyze = async notes => {
+    await evaluate("document.querySelector('#finder-notes').value = " + JSON.stringify(notes));
+    await press('Analyser');
+  };
+  await analyze('E G A B D');
   await until("document.querySelector('.tool-results a')");
   await evaluate("document.querySelector('.tool-results a').click()");
   await until("document.querySelector('#practice-prompt').textContent.includes('E Minor Pentatonic')");
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  await evaluate("location.hash = 'outils/accords'");
+  await until("document.querySelector('#finder-notes')?.offsetWidth");
+  await press('Effacer');
+  for (const id of ['E5','A3','D2']) await evaluate("document.querySelector('#outils [data-position=" + id + "]').click()");
+  await until("document.querySelector('.finder-best').textContent.startsWith('Am ·')");
+  await press('Am7');
+  assert.equal(await evaluate("document.querySelector('#outils [data-position=G0]').dataset.mark"),'preview');
+  await evaluate("document.querySelector('#outils [data-position=G0]').click()");
+  await until("document.querySelector('.finder-best').textContent.startsWith('Am7 ·')");
+  await press('Annuler');
+  await press('Rétablir');
+  await press('Ouvrir dans Backing Tracks');
+  await until("document.querySelector('.jam-stage h3').textContent.startsWith('Am7 ·')");
   console.log('Outils Chrome : activation à la demande, signal B0 simulé, piste micro libérée, lien vers le visualiseur.');
 }));

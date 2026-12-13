@@ -119,7 +119,7 @@ export function setupMetronome(onStart = () => {}) {
   }
 
   function animate() {
-    const angle = advancePendulum(audibleTime(audio)) * swingDegrees(settings.swing, reducedMotion.matches);
+    const angle = advancePendulum(audibleTime(audio)) * swingDegrees(settings.swing, reducedMotion.matches || document.documentElement.dataset.motion === 'reduce');
     pendulum.style.setProperty('--pendulum-angle', angle + 'deg');
     animation = requestAnimationFrame(animate);
   }

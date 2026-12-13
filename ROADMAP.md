@@ -1,23 +1,26 @@
 # Bass Trainer 0.8.0
 
-Branche codex/studio-080, base publique 0.7.0 (d821d72).
-Les anciens projets doivent rester exportables. La sauvegarde, le lecteur et les outils utilisent encore project.js. La suppression de l’éditeur doit préserver ces contrats.
+Branche de développement `codex/studio-080` issue de la version publique 0.7.0 (`d821d72`). Les anciens projets restent exportables.
 
-1. Audit validé · 52 tests Node et parcours Chrome de référence réussis.
-2. Navigation en trois sections
-3. Réglages et en-tête
-4. Retrait du Lab et des outils redondants
-5. Mixage Web Audio
-6. Neuf cases et Accidentals
-7. Lecture rythmique
-8. Backing Tracks à deux pistes
-9. Music Finder
-10. Apprendre
-11. Ergonomie mobile
-12. Composants et styles
-13. PWA et migrations
-14. Scénarios et régressions
-15. Publication et vérification publique
+| Étape | Contrôle |
+| --- | --- |
+| 1. Audit | 52 tests Node et parcours Chrome de référence |
+| 2. Navigation | Trois sections et redirections des anciens liens |
+| 3. Réglages | Thèmes, orientation, démarrage et défilement de l’en-tête |
+| 4. Simplification | Retrait de l’éditeur et des outils redondants, export des anciennes données |
+| 5. Audio | Volume général et volumes par source, pause, reprise et silence |
+| 6. Manche | Neuf cases sur mobile, notes naturelles ou chromatiques, zone sans cible |
+| 7. Rythme | Trois niveaux, lecture et boucle, jusqu’à 16 mesures |
+| 8. Backing Tracks | Deux pistes, piano au premier temps, verrouillage et favoris |
+| 9. Music Finder | Accords, gammes et tonalités, suggestions et transfert vers le manche ou l’accompagnement |
+| 10. Apprendre | Encyclopédie par défaut, quiz, tests auditifs et reprise des erreurs |
+| 11. Confort | Focus, raccourcis, mode gaucher et maintien d’écran facultatif |
+| 12. Interface | Contrôles partagés, petits écrans, retrait des styles du Lab |
+| 13. PWA | Cache 19, import et fusion, conservation des anciennes données, accès hors ligne |
+| 14. Régression | Tests Node et scripts Chrome, 14 vues dans neuf formats de 320 × 568 à 1920 × 1080 |
+| 15. Publication | Contrôler le déploiement Pages, le numéro de version et les parcours en ligne |
+
+La simulation Chrome couvre les dimensions mobiles. L’installation sur iPhone, le micro physique, la latence des sorties Bluetooth et la mise en veille dépendent des appareils et restent à vérifier sur matériel.
 
 ## Historique 0.7.0
 

@@ -24,26 +24,29 @@ export function scaleCandidates(pitches, keysOnly = false, tonicHint) {
   return matches.sort((a, b) => a.weight - b.weight);
 }
 
-export function chordCandidates(notes) {
+export function chordCandidates(notes, allowExtra = false) {
   const pitches = [...new Set(notes.map(note => note.pitch))];
   const bass = notes.every(note => note.midi !== null) ? [...notes].sort((a, b) => a.midi - b.midi)[0] : undefined;
   const matches = [];
   for (const [root, label] of ROOTS.entries()) for (const [quality, chord] of Object.entries(CHORDS)) {
     const members = chord.steps.map(step => pitchClass(root + step));
-    if (pitches.some(pitch => !members.includes(pitch))) continue;
+    const outside = pitches.filter(pitch => !members.includes(pitch));
+    if (outside.length > (allowExtra && pitches.length >= 3 ? 1 : 0)) continue;
     const missing = members.filter(pitch => !pitches.includes(pitch));
     if (missing.length > 2) continue;
-    matches.push({ symbol: label + quality + (bass && bass.pitch !== root ? '/' + bass.name : ''), name: chord.label, missing,
-      score: 100 - missing.length * 12 - (bass && bass.pitch !== root ? 2 : 0) - (pitches.includes(root) ? 0 : 5) });
+    const common = members.filter(pitch => pitches.includes(pitch));
+    if (!common.length) continue;
+    matches.push({ root, members, common, outside, quality, symbol: label + quality + (bass && bass.pitch !== root && members.includes(bass.pitch) ? '/' + bass.name : ''), name: chord.label, missing,
+      score: 100 - outside.length * 32 - missing.length * 12 - (bass && bass.pitch !== root ? 2 : 0) - (pitches.includes(root) ? 0 : 5) });
   }
   return matches.sort((a, b) => b.score - a.score);
 }
 
-export function keyCandidates(chords) {
+export function keyCandidates(chords, extra = []) {
   const pitches = chords.flatMap(chord => chord.tones.map(tone => tone.pitch));
   const last = chords.at(-1).root.pitch;
   const penultimate = chords.at(-2)?.root.pitch;
-  return scaleCandidates(pitches, true).map(candidate => {
+  return scaleCandidates([...pitches, ...extra], true).map(candidate => {
     const tonic = last === candidate.root;
     const dominant = tonic && penultimate === pitchClass(candidate.root + 7);
     const members = SCALES[candidate.id].steps.map(step => pitchClass(candidate.root + step));

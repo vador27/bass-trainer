@@ -17,7 +17,7 @@ const files = new Set([
   'js/ear-model.js', 'js/ear.js',
   'js/project.js', 'js/midi.js', 'js/download.js',
   'js/backing-model.js', 'js/backing.js',
-  'js/tool-model.js', 'js/tools.js', 'js/tuner.js',
+  'js/tool-model.js', 'js/tools.js', 'js/finder.js', 'js/tuner.js',
   'js/backup.js', 'js/orientation.js', 'js/preferences.js', 'js/pwa.js',
 ]);
 const port = Number(process.env.ANGLE_MORT_PORT ?? 4173);

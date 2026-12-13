@@ -1,33 +1,26 @@
-import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BACKING_STYLES, backingProject } from '../docs/js/backing-model.js';
-import { importProject, newProject, presetChords, projectFile, projectScore } from '../docs/js/project.js';
+import assert from 'node:assert/strict';
+import { initialJam, validateJam, jamScore, harmony, generateChords, BACKING_STYLES, MODES } from '../docs/js/backing-model.js';
+import { METERS, meterSpec } from '../docs/js/timeline.js';
+import { ROOTS, parseChord } from '../docs/js/music.js';
 
-const setup = { tonic: 'E', bpm: 120, meter: '7/8', bars: 4, preset: 'I – V – vi – IV', fills: false, density: 2 };
-
-test('all backing styles produce distinct percussion and retain the same harmonies', () => {
-  const rhythms = new Set();
-  for (const style of Object.keys(BACKING_STYLES)) {
-    const project = backingProject({ ...setup, style }, style);
-    assert.equal(project.tracks.find(track => track.id === 'bass').mute, true);
-    assert.deepEqual(project.chords.map(chord => chord.symbol), ['E', 'B', 'C♯m', 'A']);
-    assert.ok(project.percussion.every(event => event.tick % 60 === 0));
-    assert.ok(project.percussion.some(event => event.midi === 36 && event.tick === 960));
-    rhythms.add(project.percussion.filter(event => event.tick < 1680).map(({ tick, midi }) => tick + ':' + midi).join(','));
+test('Two tracks only, piano strictly on downbeats in every meter', () => {
+  for (const meter of Object.keys(METERS)) {
+    const score = jamScore({ ...initialJam(), meter, drums: false });
+    assert.deepEqual(score.tracks.map(t => t.id), ['drums','piano']);
+    assert.ok(score.tracks[0].mute);
+    const ticks = score.events.filter(e => e.track === 'piano').map(e => e.tick);
+    assert.deepEqual([...new Set(ticks)], [0,1,2,3].map(i => i * meterSpec(meter).total));
   }
-  assert.equal(rhythms.size, Object.keys(BACKING_STYLES).length);
 });
-
-test('backing round-trips shared project and preserves an imported progression', () => {
-  const source = { ...newProject({}, 'source'), tonic: 'A', bpm: 73, meter: '6/8', bars: 3 };
-  source.chords = presetChords(source, 'ii – V – I');
-  const backing = backingProject({ ...setup, style: 'Jazz', source, bass: true, fills: true }, 'backing');
-  const score = projectScore(importProject(projectFile(backing)));
-  assert.equal(score.bpm, 73);
-  assert.equal(score.meter, '6/8');
-  assert.equal(score.bars, 3);
-  assert.deepEqual(backing.chords, source.chords);
-  assert.ok(score.events.some(event => event.track === 'drums' && event.midi === 51));
-  assert.ok(score.events.some(event => event.track === 'bass'));
-  assert.equal(score.tracks.find(track => track.id === 'bass').mute, false);
+test('Harmonization, locked bars and validated imports', () => {
+  for (const tonic of ROOTS) for (const mode of MODES) assert.ok(harmony(tonic,mode).every(parseChord));
+  assert.deepEqual(generateChords({...initialJam(),tonic:'C',locked:[1]},'I–V–vi–IV'), ['C','B','Am','F']);
+  for (const bad of [{chords:['Z']},{chords:[]},{locked:[4]},{meter:'0'},{intensity:101}])
+    assert.throws(() => validateJam({...initialJam(), ...bad}));
+});
+test('Distinct drum grooves with repeatable variations', () => {
+  const beats = Object.keys(BACKING_STYLES).map(style => JSON.stringify(jamScore({...initialJam(),style}).events));
+  assert.equal(new Set(beats).size,14);
+  assert.notDeepEqual(jamScore(initialJam()), jamScore({...initialJam(),seed:1}));
 });

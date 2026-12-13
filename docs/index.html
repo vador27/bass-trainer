@@ -40,6 +40,7 @@
       <div id="studio-groups"></div>
     </section>
 
+    <button id="focus-mode" class="secondary" type="button" aria-pressed="false" hidden>Focus</button>
     <div class="neck-layout" id="neck-layout">
       <details id="setup-area" class="setup-area panel" open>
       <summary class="setup-summary">Instrument <span class="muted" id="setup-summary-copy"></span></summary>
@@ -171,6 +172,11 @@
       </div>
     </section>
 
+    <nav id="learning-tabs" class="finder-tabs" aria-label="Apprendre" hidden>
+      <a href="#theorie">Encyclopédie</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#oreille">Tests auditifs</a>
+    </nav>
     <section id="theorie" class="theory" aria-labelledby="theory-title" hidden>
       <h2 id="theory-title" tabindex="-1">Encyclopédie musicale</h2>
       <div id="theory-content"></div>
@@ -324,7 +330,7 @@
     <footer class="muted">
       <span id="storage-status">Progression enregistrée sur cet appareil.</span>
       <span id="offline-status"></span>
-      <span>Bass Trainer 0.7.0</span>
+      <span>Bass Trainer 0.8.0</span>
     </footer>
     <noscript>Active JavaScript pour utiliser l’entraîneur.</noscript>
   </main>

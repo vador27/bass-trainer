@@ -24,3 +24,7 @@ test('les anciens outils rejoignent les modules conservés', () => {
   assert.equal(resolveRoute('#outils/accordeur').group, 'explorer');
   assert.equal(resolveRoute('#mes-compositions').page, 'reglages');
 });
+
+test('Apprendre ouvre directement la bibliothèque', () => {
+  assert.deepEqual(resolveRoute('#apprendre'), resolveRoute('#theorie'));
+});

@@ -1,3 +1,6 @@
+import { defaults, validVolume } from './volume.js';
+import { validateJam, JAM_KEY } from './backing-model.js';
+import { parsePitch, SCALES, SHAPE_CATEGORIES } from './music.js';
 import { validLearning } from './learning.js';
 import { FAMILIES } from './ear-model.js';
 import { validateProject } from './project.js';
@@ -67,7 +70,54 @@ const validRhythm = row => finite(row?.at) && Object.hasOwn(METERS, row.meter)
   && ['beginner', 'intermediate', 'advanced'].includes(row.level) && count(row.matched) && count(row.missing)
   && count(row.extra) && (row.absolute === null || finite(row.absolute));
 
+function jams(value) {
+  if (!Array.isArray(value?.favorites) || value.favorites.length > 100) return;
+  const favorites = value.favorites.map(item=>{
+    if (typeof item?.name !== 'string' || !item.name.trim() || item.name.length > 70) throw new Error('Nom de favori invalide.');
+    return { name:item.name, data:validateJam(item.data) };
+  });
+  return {current:validateJam(value.current),favorites};
+}
+function finder(value) {
+  if (!object(value) || !Array.isArray(value.notes) || value.notes.length > 125
+      || typeof value.sequence !== 'string' || value.sequence.length > 220
+      || !['12','24'].includes(value.limit) || !['free','listen','hint'].every(k=>typeof value[k] === 'boolean')
+      || typeof value.tonic !== 'string' || !/^(?:[0-9]|1[01])?$/.test(value.tonic)) return;
+  const notes = value.notes.map(n=>{
+    if (typeof n?.id === 'string' && /^[BEADG](?:[0-9]|1\d|2[0-4])$/.test(n.id)) return {id:n.id};
+    if (typeof n?.text === 'string' && n.text.length <= 12 && parsePitch(n.text)) return {text:n.text};
+    throw new Error('Sélection Music Finder invalide.');
+  });
+  return {...value,notes};
+}
+function rhythmOptions(value) {
+  if (!object(value) || !Object.hasOwn(METERS,value.meter) || !['beginner','intermediate','advanced'].includes(value.level)
+    || !count(value.bars) || value.bars < 1 || value.bars > 16 || !count(value.bpm) || value.bpm < 30 || value.bpm > 300
+    || !['count','cursor','loop'].every(k=>typeof value[k] === 'boolean')
+    || !['rhythm','pulse'].every(k=>typeof value[k] === 'string' && /^(?:\d{1,2}|100)$/.test(value[k]))) return;
+  return value;
+}
+function visuals(value) {
+  if (!object(value) || !Object.hasOwn(SCALES,value['practice-scale'])
+    || !SHAPE_CATEGORIES.some(c=>c.id === value['practice-category'])
+    || !['note','degree'].includes(value['practice-label']) || !/^(?:[0-9]|1[01])$/.test(value['practice-root'])) return;
+  return value;
+}
+function setting(key,choices) {
+  return {key:'bass-trainer.'+key,raw:true,validate:value=>choices.includes(value) ? value : undefined};
+}
+
 const domains = {
+  volume: {key:'bass-trainer.volume',validate:value=>validVolume(value) ? Object.fromEntries(Object.keys(defaults).map(k=>[k,value[k]])) : undefined},
+  jams: {key:JAM_KEY,validate:jams},
+  finder: {key:'bass-trainer.finder',validate:finder},
+  rhythmOptions: {key:'bass-trainer.rhythm-options',validate:rhythmOptions},
+  visuals: {key:'bass-trainer.visuals',validate:visuals},
+  hand: setting('hand',['right','left']),
+  wake: setting('wake',['on','off']),
+  motion: setting('motion',['auto','reduce']),
+  launch: setting('launch',['accueil','apprendre','pratiquer','explorer','entrainement','backing','last']),
+  last: {key:'bass-trainer.last',raw:true,validate:value=>typeof value === 'string' && /^[a-z0-9/-]{1,120}$/i.test(value) ? value : undefined},
   practice: { key: 'angle-mort.bass-trainer.v1', validate: practice },
   theory: { key: 'bass-trainer.learning.v1', validate: study },
   ear: { key: 'bass-trainer.ear.v1', validate: ear },
@@ -77,7 +127,7 @@ const domains = {
   metronome: { key: 'bass-trainer.metronome', validate: value => finite(value?.bpm) && value.bpm >= 30 && value.bpm <= 300
     && count(value.meter) && value.meter >= 2 && value.meter <= 7 && typeof value.accent === 'boolean'
     ? { bpm: value.bpm, meter: value.meter, accent: value.accent, swing: ['auto', 'wide', 'narrow'].includes(value.swing) ? value.swing : 'auto' } : undefined },
-  theme: { key: 'bass-trainer.theme', raw: true, validate: value => ['light', 'dark'].includes(value) ? value : undefined },
+  theme: { key: 'bass-trainer.theme', raw: true, validate: value => ['light', 'dark', 'auto'].includes(value) ? value : undefined },
   orientation: { key: ORIENTATION_KEY, raw: true, validate: value => ['auto', 'vertical', 'horizontal'].includes(value) ? value : undefined },
   projects: { key: 'bass-trainer.projects.v1', validate: value => Array.isArray(value) && value.length <= 100 ? value.map(validateProject) : undefined },
 };
@@ -133,6 +183,8 @@ export function mergeBackup(local, incoming, uuid = () => crypto.randomUUID()) {
   }
   if (local.ear && incoming.ear) data.ear = mergeMap(local.ear, incoming.ear, record => record.total);
   if (local.rhythm && incoming.rhythm) data.rhythm = rawDedup([...local.rhythm, ...incoming.rhythm]).sort((x, y) => x.at - y.at).slice(-120);
+  if (local.jams && incoming.jams) data.jams = {current:local.jams.current,
+    favorites:rawDedup([...local.jams.favorites,...incoming.jams.favorites])};
   if (local.projects && incoming.projects) {
     const projects = [...local.projects];
     const content = ({ id, ...rest }) => JSON.stringify(rest);

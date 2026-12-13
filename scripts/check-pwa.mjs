@@ -20,10 +20,13 @@ await withLocalSite(async upstream => {
       await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, mobile: true, deviceScaleFactor: 1 });
       await cdp('Page.navigate', { url: base });
       await until("navigator.serviceWorker.controller && document.querySelector('#offline-status').textContent === 'Prêt hors ligne.'");
-      for (const selector of ['.section-nav a', '.header-tools a', '.header-tools button', '.studio-tiles a']) {
+      for (const selector of ['.section-nav a', '.header-tools a', '.header-tools > button', '.studio-tiles a']) {
         const good = await evaluate('[...document.querySelectorAll(' + JSON.stringify(selector) + ')].every(item => item.offsetHeight >= 44)');
         assert.equal(good, true, selector);
       }
+      await click('#volume-toggle');
+      assert.equal(await evaluate("document.querySelector('#volume-panel button').offsetHeight >= 44"),true);
+      await click('#volume-toggle');
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
       assert.equal(await evaluate("fetch('manifest.webmanifest').then(r => r.json()).then(m => m.start_url + m.scope + m.display)"), '././standalone');
       console.log(await capture('accueil-320'));
@@ -37,10 +40,14 @@ await withLocalSite(async upstream => {
       assert.match(marker, /^[BE](?:[0-9]|1[0-2])$/);
       await click('#preferences-link');
       await until("!document.querySelector('#reglages').hidden");
-      await evaluate("{ const mode = document.querySelector('#preferences-content select'); mode.value = 'horizontal'; mode.dispatchEvent(new Event('change')); }");
+      await evaluate("{ const mode = document.querySelector('#neck-orientation'); mode.value = 'horizontal'; mode.dispatchEvent(new Event('change')); }");
       await route('entrainement');
       await until("!document.querySelector('#entrainement').hidden && !document.querySelector('#neck').classList.contains('vertical')");
-      await click('#theme-toggle');
+      await route('reglages');
+      await until("!document.querySelector('#reglages').hidden");
+      await evaluate("{const t=document.querySelector('#theme-select');t.value='light';t.dispatchEvent(new Event('change'));}");
+      await route('entrainement');
+      await until("!document.querySelector('#entrainement').hidden");
       assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
       revision = true;
       await evaluate("navigator.serviceWorker.getRegistration().then(reg => reg.update()).then(() => true)");
@@ -70,14 +77,14 @@ await withLocalSite(async upstream => {
       const views = {
         entrainement: '#entrainement', 'scales/scales': '#scales', 'scales/shapes': '#scales',
         'theorie/quinte-juste': '#theorie', quiz: '#quiz', oreille: '#oreille', rythme: '#rythme', tempo: '#tempo',
-        composition: '#composition', backing: '#backing', 'mes-compositions': '#mes-compositions', 'outils/accordeur': '#outils', reglages: '#reglages',
+        apprendre: '#theorie', backing: '#backing', 'outils/accords': '#outils', 'outils/transposer': '#outils', 'outils/accordeur': '#outils', reglages: '#reglages',
       };
       for (const [path, selector] of Object.entries(views)) {
         await route(path);
         await until('!document.querySelector(' + JSON.stringify(selector) + ').hidden');
         assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, path);
       }
-      console.log('PWA Chrome : parcours débutant, 320 px, manifeste, attente de consentement, mise à jour, import, préférences et 13 écrans hors ligne.');
+      console.log('PWA Chrome : parcours débutant, 320 px, manifeste, attente de consentement, mise à jour, import, préférences et 14 écrans hors ligne.');
     });
   } finally { server.close(); }
 });

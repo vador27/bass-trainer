@@ -132,8 +132,9 @@ export function createFretboard(neck, scroll, hint, onPick = () => {}) {
     const bounds = scroll.getBoundingClientRect();
     const target = button.getBoundingClientRect();
     const heading = neck.querySelector('.string-name').getBoundingClientRect();
-    if (target.left < bounds.left + heading.width || target.right > bounds.right) {
-      const labelWidth = heading.width;
+    const left = document.documentElement.dataset.hand === 'left';
+    if (target.left < bounds.left + (left ? 0 : heading.width) || target.right > bounds.right - (left ? heading.width : 0)) {
+      const labelWidth = left ? -heading.width : heading.width;
       scroll.scrollLeft += target.left - bounds.left - (scroll.clientWidth + labelWidth - target.width) / 2;
     }
   }
@@ -199,7 +200,8 @@ export function createFretboard(neck, scroll, hint, onPick = () => {}) {
     const direction = DIRECTIONS[event.key];
     const origin = cells.get(event.target.dataset.position);
     if (!direction || !origin) return;
-    const [row, fret] = vertical ? [direction[1], direction[0]] : direction;
+    const horizontal = document.documentElement.dataset.hand === 'left' ? -direction[1] : direction[1];
+    const [row, fret] = vertical ? [horizontal, direction[0]] : [direction[0], horizontal];
     const target = [...cells.values()].filter(entry => !entry.button.disabled && (
       row ? entry.cell.fret === origin.cell.fret && Math.sign(entry.row - origin.row) === row
         : entry.row === origin.row && Math.sign(entry.cell.fret - origin.cell.fret) === fret))

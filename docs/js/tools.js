@@ -1,49 +1,16 @@
-import { audition } from './audio.js';
-import { createFretboard } from './fretboard.js';
-import { chordVoicing, midiName, parseChord, parsePitch, ROOTS, SCALES, spellDegree } from './music.js';
-import { neckOrientation } from './orientation.js';
-import { button, createPlayer, field, node, numberInput, phraseScore, select } from './player.js';
-import { chordContext } from './project.js';
-import { CIRCLE, chordCandidates, diatonicChords, intervalBetween, keyCandidates, scaleCandidates, transposePitch } from './tool-model.js';
-import { instrumentStrings, TUNINGS } from './trainer.js';
+import { parseChord, parsePitch, SCALES, spellDegree } from './music.js';
+import { button, field, node, numberInput, select } from './player.js';
+import { transposePitch } from './tool-model.js';
 import { tuner } from './tuner.js';
+import { setupFinder } from './finder.js';
 
-const TABS = [['accordeur', 'Accordeur'], ['gammes', 'Scale Finder'], ['accords', 'Chord Finder'],
-  ['tonalites', 'Key Finder'], ['transposer', 'Transposition']];
 const asList = text => text.trim().split(/[\s,;|–]+/u).filter(Boolean);
-const pitchLabels = values => values.length ? values.map(pitch => ROOTS[pitch]).join(' ') : '—';
-const message = (root, text) => root.replaceChildren(node('p', text, 'muted'));
-const link = (label, route) => Object.assign(node('a', label, 'theory-link'), { href: '#' + route });
-const scaleLink = (label, root, mode) => link(label, 'scales/scales/' + root + '/' + mode);
 const textInput = value => Object.assign(node('input'), { type: 'text', value, spellcheck: false, maxLength: 280 });
-function renderList(output, items) {
-  const list = node('ul', '', 'tool-results');
-  list.append(...items.map(value => { const item = node('li'); item.append(value); return item; }));
-  output.replaceChildren(list);
-}
 
-function fretboard(root, settings, pick, describe, max = 12) {
-  const neck = node('div', '', 'neck');
-  const scroll = node('div', '', 'neck-scroll');
-  scroll.append(neck);
-  root.append(scroll);
-  const board = createFretboard(neck, scroll, null, cell => pick(cell));
-  function paint() { board.paint(describe); }
-  function build() {
-    const instrument = settings();
-    const strings = instrumentStrings(instrument);
-    board.build({ ...instrument, strings: strings.map(string => string.id), min: 0, max }, neckOrientation());
-    paint();
-  }
-  build();
-  return { build, paint };
-}
-
-export function setupTools(container, settings) {
-  const navigation = select(TABS);
+export function setupTools(container, settings, backing) {
   const panel = node('div');
-  container.append(field('Choisir un outil', navigation), panel);
-  navigation.addEventListener('change', () => { location.hash = 'outils/' + navigation.value; });
+  container.append(panel);
+  let finder;
   let active;
   let cleanup = () => {};
 
@@ -52,71 +19,6 @@ export function setupTools(container, settings) {
     root.append(node('h3', title));
     panel.replaceChildren(root);
     return root;
-  }
-
-  function notesTool(kind) {
-    const chords = kind === 'accords';
-    const root = shell(chords ? 'Chord Finder' : kind === 'tonalites' ? 'Key Finder' : 'Scale Finder');
-    const input = textInput(chords ? 'C3 E3 G3' : kind === 'tonalites' ? 'Am F C G' : 'E G A B D');
-    const output = node('div');
-    output.setAttribute('aria-live', 'polite');
-    function calculate() {
-      const tokens = asList(input.value);
-      const notes = tokens.map(parsePitch);
-      if (kind === 'tonalites' && notes.some(note => !note)) {
-        const harmony = tokens.map(parseChord);
-        if (harmony.length < 2 || harmony.some(chord => !chord)) return message(output, 'Entre une suite de notes ou des accords comme Am F C G.');
-        renderList(output, keyCandidates(harmony).slice(0, 5).map(candidate => {
-          const item = node('div');
-          item.append(scaleLink(candidate.key + ' · ' + candidate.name, candidate.root, candidate.id),
-            node('p', candidate.total + '/' + harmony.length + ' accords diatoniques. '
-              + (candidate.dominant ? 'Résolution V–I possible. ' : candidate.tonic ? 'Dernier accord sur la tonique candidate. ' : '')
-              + 'Notes hors gamme : ' + pitchLabels(candidate.outside), 'muted'));
-          return item;
-        }));
-        return;
-      }
-      if (notes.length < 2 || notes.some(note => !note)) return message(output, 'Entre au moins deux notes en notation anglaise, comme C E G ou C3 E3 G3.');
-      if (chords) {
-        const matching = chordCandidates(notes);
-        if (!matching.length) return message(output, 'Aucun accord du catalogue ne contient toutes ces notes.');
-        renderList(output, matching.slice(0, 10).map(candidate => {
-          const item = node('div');
-          item.append(node('strong', candidate.symbol + ' · ' + candidate.name),
-            node('p', 'Notes omises : ' + pitchLabels(candidate.missing), 'muted'));
-          return item;
-        }));
-      } else {
-        const matches = scaleCandidates(notes.map(note => note.pitch), kind === 'tonalites', undefined);
-        renderList(output, matches.slice(0, 10).map(candidate => {
-          const item = node('div');
-          item.append(scaleLink(candidate.key + ' · ' + candidate.name, candidate.root, candidate.id),
-            node('p', 'Communes : ' + pitchLabels(candidate.common) + ' · Manquantes : ' + pitchLabels(candidate.missing)
-              + ' · Hors gamme : ' + pitchLabels(candidate.outside), 'muted'));
-          return item;
-        }));
-      }
-    }
-    root.append(field(chords ? 'Notes (octaves facultatives)' : kind === 'tonalites' ? 'Notes ou accords' : 'Notes', input),
-      button('Rechercher', calculate, true), node('p', 'Plusieurs interprétations peuvent convenir aux mêmes données.', 'muted'), output);
-    input.addEventListener('keydown', event => { if (event.key === 'Enter') calculate(); });
-    if (chords) {
-      const add = note => {
-        input.value = (input.value.trim() + ' ' + note).trim();
-        calculate();
-      };
-      const piano = node('details', '', 'player-details');
-      const keys = node('div', '', 'ear-notes ear-keys');
-      for (let index = 0; index < 12; index += 1) {
-        const control = button(midiName(48 + index), () => add(midiName(48 + index)));
-        if ([1, 3, 6, 8, 10].includes(index)) control.classList.add('accidental');
-        keys.append(control);
-      }
-      piano.append(node('summary', 'Ajouter des notes au clavier ou sur le manche'), keys);
-      fretboard(piano, settings, cell => add(midiName(cell.midi)), cell => ({ enabled: true, label: midiName(cell.midi) }));
-      root.insertBefore(piano, output);
-    }
-    calculate();
   }
 
   function transpose() {
@@ -159,22 +61,23 @@ export function setupTools(container, settings) {
   }
 
   function show(page, detail, parameter) {
-    const next = page === 'outils' ? detail && TABS.some(([id]) => id === detail) ? detail : 'accordeur' : undefined;
-    const identity = (next ?? '') + '/' + (parameter ?? '');
-    if (active === identity) return;
+    const next = page === 'outils' ? detail ?? 'accordeur' : undefined;
+    if (active === next) return;
     cleanup();
+    finder = undefined;
     cleanup = () => {};
-    active = identity;
+    active = next;
     if (!next) return;
-    navigation.value = next;
     if (next === 'accordeur') {
       const tool = tuner(settings);
       panel.replaceChildren(tool.root);
       cleanup = tool.stop;
-    } else if (['gammes', 'accords', 'tonalites'].includes(next)) notesTool(next);
-    else transpose();
+    } else if (next === 'transposer') transpose();
+    else {
+      finder = setupFinder(shell('Music Finder'),next,settings(),backing);
+      cleanup = finder.destroy;
+    }
   }
-
-  document.addEventListener('visibilitychange', () => { if (document.hidden && navigation.value === 'accordeur') cleanup(); });
-  return { show };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && active === 'accordeur') cleanup(); });
+  return { show, resize: () => finder?.build() };
 }

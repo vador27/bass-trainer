@@ -56,7 +56,7 @@ function availableGroups() {
 export function resolveRoute(hash) {
   const path = hash.replace(/^#/, '');
   const redirects = new Map([
-    ['creer', 'explorer'], ['composition', 'backing'], ['mes-compositions', 'reglages'],
+    ['apprendre', 'theorie'], ['creer', 'explorer'], ['composition', 'backing'], ['mes-compositions', 'reglages'],
     ['outils', 'explorer'], ['outils/cycle', 'scales/scales'], ['outils/tempo', 'tempo'],
     ['outils/intervalles', 'theorie/intervalles'], ['outils/manche', 'outils/accords'],
     ['outils/analyse', 'outils/accords'],
@@ -97,6 +97,12 @@ export function setupShell() {
   });
   window.addEventListener('theme-choice', event => applyTheme(event.detail));
   function update(route) {
+    const learning = document.getElementById('learning-tabs');
+    learning.hidden = route.group !== 'apprendre';
+    for (const tab of learning.children) {
+      if (tab.hash === '#' + route.page) tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
     if (route.page === 'reglages') preferences.setAttribute('aria-current', 'page');
     else preferences.removeAttribute('aria-current');
     for (const tab of tabs) {

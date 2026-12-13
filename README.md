@@ -1,4 +1,4 @@
-# Bass Trainer 0.7.0
+# Bass Trainer 0.8.0
 
 Studio de pratique pour basse quatre ou cinq cordes. L’interface et les explications sont en français, avec les notes et le vocabulaire musical en anglais.
 
@@ -14,14 +14,23 @@ Dans **Pratiquer → Manche**, commence avec une basse cinq cordes en Standard, 
 | Drop D | D–A–D–G | B–D–A–D–G |
 | E♭ Standard | E♭–A♭–D♭–G♭ | B♭–E♭–A♭–D♭–G♭ |
 
-Le bouton de thème bascule entre les deux palettes Analog Studio. Dans **Réglages → Affichage**, tu peux imposer une orientation à tous les manches. En mode automatique, ils suivent la largeur de l’écran. Les limites de la zone de travail s’appliquent à l’exercice d’identification et de recherche.
+Sur mobile, **Identifier** affiche au plus neuf cases en orientation verticale, centrées sur la cible quand la zone le permet. Les **Accidentals** sont désactivés par défaut. Active-les dans la zone de travail pour ajouter les dièses et les bémols. Une zone sans note naturelle propose de les activer.
 
-## Les quatre sections
+Dans **Réglages → Apparence**, choisis le thème, l’orientation et la disposition droitier ou gaucher. Le haut de l’application défile avec la page. Le bouton **Focus** allège les écrans de pratique. Échap en sort. L’icône de volume donne accès au niveau général et **Réglages → Audio** aux niveaux par source. M coupe ou rétablit le son. Espace contrôle la lecture du métronome, du rythme ou de l’accompagnement hors des champs et boutons.
 
-- **Apprendre** réunit l’encyclopédie, les quatre parcours guidés, le quiz et la formation auditive. Le premier corpus contient 25 notions et 203 questions, avec favoris, historique et reprise des erreurs. Les exercices audio couvrent huit familles, dont les intervalles, les modes, les progressions et la transcription de basse.
-- **Pratiquer** réunit le manche, le Rhythm Trainer et le métronome. Dans le Rhythm Trainer, choisis une à huit mesures, un niveau et l’une des huit signatures. Écoute une plage ou frappe après le décompte avec le pad ou la barre d’espace. L’évaluation distingue attaques appariées, manquantes et en trop, et calcule le décalage et la variabilité. Calibre les frappes si nécessaire dans les réglages de lecture. Dans le métronome, règle le BPM directement ou avec **Tap Tempo**. Le pendule suit les clics avec une amplitude large de 52° de chaque côté. Le mode automatique tient compte de la préférence système de mouvement réduit.
-- **Explorer** donne accès à 11 gammes et 26 formes avec tracés, ainsi qu’aux dix entrées d’outils musicaux. Choisis les **Notes** ou les **Scale Degrees** dans le visualiseur. Les formes se calculent à partir de leur **Root**, notée **f** dans les diagrammes relatifs. Dans l’accordeur, le microphone est activé sur demande. Si tu ne peux pas l’activer, écoute la corde de référence.
-- **Créer** réunit le Composition Lab, les Backing Tracks et les projets sauvegardés. Charge une progression, édite les accords et la ligne, puis compare la grille et la tablature. Le Lab sauvegarde les modifications appliquées et permet d’annuler ou de rétablir. Dans les Backing Tracks, la basse témoin est coupée par défaut. Tu peux écouter en boucle, ouvrir le projet dans le Lab et poursuivre l’édition.
+## Les trois sections
+
+- **Apprendre** ouvre l’encyclopédie. Utilise les onglets pour accéder au quiz ou aux tests auditifs. Les favoris, l’historique et la reprise des erreurs restent disponibles.
+- **Pratiquer** réunit le manche, le Rhythm Trainer et le métronome avec Tap Tempo. Génère de 1 à 16 mesures, choisis le niveau, la signature et le tempo. Lis le rythme, puis écoute-le en entier ou en boucle sur une plage de mesures. Tu peux activer la pulsation, le curseur et le décompte.
+- **Explorer** réunit les gammes et les formes, Music Finder, Backing Tracks, l’accordeur et le transpositeur. L’accordeur demande le microphone uniquement à l’activation.
+
+### Music Finder
+
+Sélectionne des cases ou saisis des notes, par exemple A C E. Dans **Chords**, choisis Am7 pour voir les G suggérés en pointillés. Les octaves explicites permettent de reconnaître la basse d’un renversement. Dans **Scales**, compare les propositions et ouvre une gamme sur le manche. Dans **Keys**, ajoute une progression pour préciser l’analyse. Plusieurs tonalités peuvent convenir au même ensemble de notes. Les résultats sont des hypothèses classées selon les notes communes, absentes ou étrangères.
+
+### Backing Tracks
+
+Choisis un des 14 styles, la signature et 1 à 64 mesures. Génère le rythme et les accords ensemble ou séparément. Programme un accord par mesure et verrouille ceux à conserver. La batterie et le piano ont chacun leur interrupteur et leur volume. Le piano joue sur le premier temps. Le manche suit l’accord et peut annoncer la prochaine Root. Les favoris sont stockés sur l’appareil.
 
 Les contours de notation rythmique proviennent de Bravura 1.392, sous [licence SIL Open Font License](docs/assets/licenses/notation-ofl.txt).
 
@@ -29,15 +38,15 @@ Les contours de notation rythmique proviennent de Bravura 1.392, sous [licence S
 
 Sur iPhone, ouvre le site dans Safari puis choisis **Partager → Sur l’écran d’accueil**. Sur ordinateur et Android, le menu du navigateur peut proposer l’installation. Ouvre l’application en ligne une première fois et attends **Prêt hors ligne**. Les exemples audio sont générés sur l’appareil. Les liens de références externes nécessitent Internet.
 
-Quand une mise à jour est disponible, termine ta session et applique tes modifications en cours dans le Lab. Choisis ensuite **Mettre à jour**. Si ton ancienne version ne présente pas encore le bouton, ferme tous les onglets ou fenêtres de Bass Trainer, puis rouvre le site.
+Quand une mise à jour est disponible, termine ta session. Choisis ensuite **Mettre à jour**. Si ton ancienne version ne présente pas encore le bouton, ferme tous les onglets ou fenêtres de Bass Trainer, puis rouvre le site.
 
 Dans **Réglages → Sauvegarde locale**, exporte un JSON global pour transférer tes données. La fusion conserve les réglages locaux, combine l’historique disponible et garde les deux versions d’un projet en conflit. L’option de remplacement s’applique aux domaines présents dans le fichier. Le stockage dépend du navigateur utilisé et peut être effacé.
 
-Le Composition Lab et les Backing Tracks exportent aussi des projets individuels JSON et des fichiers MIDI. Le format projet version 1 conserve l’accordage, le doigté, les réglages, les pistes et les événements. Les positions et durées sont en ticks, à raison de 480 ticks par noire. Le MIDI de type 1 conserve le tempo, la signature, les hauteurs, les durées et les pistes. Les doigtés se récupèrent depuis le JSON.
+Les Backing Tracks s’exportent en JSON ou en MIDI. Le JSON permet de réimporter une configuration dans l’application. Les anciens projets du Composition Lab restent exportables dans les réglages si le navigateur en contient. L’éditeur a été retiré.
 
 ## Développement et validation
 
-Avec Node.js 22 ou plus récent, lancer `npm start` et ouvrir [l’application locale](http://127.0.0.1:4173/). Le projet s’exécute sans dépendance npm. Lancer `npm test` pour les règles musicales, les positions, le rythme, les évaluations, les projets et les sauvegardes. Les scripts `scripts/check-*.mjs` utilisent Chrome installé sur l’ordinateur. La variable `BASS_CHROME` peut indiquer son exécutable.
+Avec Node.js 22 ou plus récent, lancer `npm start` et ouvrir [l’application locale](http://127.0.0.1:4173/). Le projet s’exécute sans dépendance npm. Lancer `npm test` pour les règles musicales, les positions, le rythme, les identifications, les accompagnements, les anciens projets et les sauvegardes. Les scripts `scripts/check-*.mjs` utilisent Chrome installé sur l’ordinateur. La variable `BASS_CHROME` peut indiquer son exécutable.
 
 - `docs/index.html`, `docs/manifest.webmanifest` et `docs/sw.js` forment la PWA publiée.
 - `docs/js/music.js`, `timeline.js`, `audio.js`, `player.js` et `fretboard.js` fournissent le calcul musical, le temps, le transport et le rendu communs.

@@ -517,30 +517,13 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 #ear-content .neck-scroll { margin-block: 12px; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
 .lesson-block { margin-block: 14px; }
-.lab-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.lab-editor > div { border-top: 1px solid var(--line); padding-top: 14px; }
-@media (min-width: 1050px) { .lab-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.lab-pages, .lab-events { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
-.lab-pages .playing, .lab-pages [aria-pressed=true], .lab-events [aria-pressed=true], .lab-roll [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
-.lab-pages .playing { box-shadow: inset 0 -3px var(--accent); }
-.lab-roll-scroll { margin-block: 9px; overflow-x: auto; padding-inline-start: 2rem; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
-.lab-roll { position: relative; min-width: 260px; min-height: calc(1.85rem + var(--lanes) * 2.25rem); font: .8rem var(--mono); }
-.lab-ruler { position: absolute; top: 0; height: 100%; border-left: 1px solid var(--line); color: var(--muted); padding: .22rem .18rem; }
-.lab-lane { position: absolute; top: calc(1.8rem + var(--lane) * 2.25rem); left: -2rem; right: 0; border-top: 1px solid var(--line); padding: .45rem .35rem; color: var(--secondary); pointer-events: none; }
-.lab-roll button { position: absolute; top: calc(1.9rem + var(--lane) * 2.25rem); min-height: 2rem; min-width: 2.25rem; padding: 0 .15rem; overflow: hidden; }
-.lab-tab { display: block; overflow: auto; font-family: var(--mono); padding: 8px; background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
-.lab-editor label { min-width: 0; }
-.lab-editor input, .lab-editor select { width: 100%; }
 .backing-current { font-family: var(--mono); }
 .backing-chord { min-width: 42px; text-align: center; padding: .32rem .55rem; border: 1px solid var(--line); border-radius: 6px; }
 .backing-chord.playing { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 .tools-panel > .instrument-field { margin-block: 10px; }
 .tools-panel .neck-scroll { margin-block: 10px; }
-.tool-results { padding: 0; list-style: none; }
-.tool-results li { padding-block: 9px; border-top: 1px solid var(--line); }
+
 .tool-results p { margin: .28rem 0 0; }
-.circle-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 6px; margin-block: 10px; }
-.circle-keys button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .tuner-meter { position: relative; height: 12px; margin: 10px 0 22px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
 .tuner-meter::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--ink); }
 .tuner-meter span { position: absolute; left: var(--position, 50%); width: 5px; height: 18px; top: -4px; background: var(--accent); transform: translateX(-50%); border-radius: 2px; }
@@ -624,3 +607,35 @@ footer { border-top: 1px solid var(--line); padding-block: 12px; display: flex; 
 .compact-question .note-choices { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
 .compact-question .note-choice { padding: 4px 1px; font-size: .93rem; }
 .compact-question .neck-hint { margin: 3px 0; }
+
+.jam-stage, .jam-board, .jam-mix, .jam-chords { display: grid; gap: 12px; min-width: 0; }
+.jam-mix { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.jam-mix > div { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.jam-chords { grid-template-columns: repeat(auto-fit,minmax(70px,1fr)); gap: 6px; }
+.backing-chord { overflow-wrap: anywhere; }
+.fret[data-mark="preview"] span, .fret[data-mark="scale"] span { background: var(--page); color: var(--accent-secondary); border: 1px dashed currentColor; }
+.fret[data-mark="scale"] span { border-style: solid; }
+@media (max-width: 450px) { .jam-mix { grid-template-columns: 1fr; } }
+.volume-row > input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); }
+.jam-stage .volume-row { gap: 4px; }
+.jam-stage .volume-row input[type=number] { width: 4rem; }
+
+.finder-tabs { display: flex; gap: 6px; }
+.finder-tabs a { flex: 1; text-align: center; padding: 12px 4px; border-radius: 6px; text-decoration: none; color: inherit; }
+.finder-tabs [aria-current], .tool-results [aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.finder-best { font-size: 1.1rem; color: var(--accent-secondary); }
+.finder-detail, .tool-results { display: grid; gap: 10px; overflow-wrap: anywhere; }
+.tools-panel .actions { align-items: end; flex-wrap: wrap; }
+.tools-panel .instrument-field { flex: 1 1 7rem; min-width: 0; }
+.tools-panel input, .tools-panel select { max-width: 100%; }
+.tools-panel .neck-scroll.vertical { max-height: 52dvh; overflow: auto; }
+
+[data-hand=left] .neck-scroll, [data-hand=left] .neck { direction: rtl; }
+[data-hand=left] .neck > * { direction: ltr; }
+[data-hand=left] .neck:not(.vertical) .string-name, [data-hand=left] .neck:not(.vertical) .axis-name { left: auto; right: 0; }
+[data-motion=reduce] * { transition: none !important; animation: none !important; }
+#focus-mode { float: right; margin: 4px 0; padding: 6px 14px; }
+#focus-mode ~ :is(.workspace, .panel, .neck-layout, .theory, .practice) { clear: both; }
+.focused :is(.app-header, footer, #neck-layout, .sidebar, #backing-content > .lesson-block, .jam-mix, #rhythm-level-info, .workout-header:has(#mode-title)) { display: none; }
+.focused .workspace { grid-template-columns: 1fr; }
+#learning-tabs { font-size: clamp(.82rem, 3.8vw, 1rem); }

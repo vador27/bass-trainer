@@ -27,6 +27,17 @@ export function setupPractice(onModeChange) {
   fill(scale, Object.entries(SCALES).map(([id, entry]) => [id, entry.name]));
   fill(category, SHAPE_CATEGORIES.map(group => [group.id, group.name]));
 
+  try {
+    const saved = JSON.parse(localStorage.getItem('bass-trainer.visuals'));
+    for (const control of [root,scale,label,category]) {
+      if (saved && [...control.options].some(option=>option.value === saved[control.id])) control.value = saved[control.id];
+    }
+    currentCategory = category.value;
+  } catch {}
+  function save() {
+    const values = Object.fromEntries([root,scale,label,category].map(control=>[control.id,control.value]));
+    try { localStorage.setItem('bass-trainer.visuals',JSON.stringify(values)); } catch {}
+  }
   for (const button of buttons) button.addEventListener('click', () => onModeChange(button.dataset.practice));
   for (const control of [root, scale, label]) control.addEventListener('change', paintScales);
   category.addEventListener('change', () => onModeChange(category.value));
@@ -45,6 +56,7 @@ export function setupPractice(onModeChange) {
       currentCategory = group.id;
       category.value = currentCategory;
     }
+    save();
     mode = target;
     refresh();
   }
@@ -79,6 +91,7 @@ export function setupPractice(onModeChange) {
   }
 
   function paintScales() {
+    save();
     const pitch = Number(root.value);
     const pattern = SCALES[scale.value];
     const material = materialFor(pitch, pattern);

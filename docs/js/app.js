@@ -166,6 +166,7 @@ function setupSettings() {
   for (const button of modes) {
     button.addEventListener('click', () => {
       changeSettings({ ...state.settings, mode: button.dataset.mode });
+      if (narrowManche.matches && item?.type === 'identify' && !byId('entrainement').hidden) prompt.scrollIntoView({ block: 'start' });
     });
   }
 }
@@ -358,6 +359,8 @@ function resetSession() {
 function renderView(moveFocus = false) {
   const route = resolveRoute(location.hash);
   const { page: current, detail: [mode, parameter, variant] } = route;
+  if (current !== 'tempo') metronome.stop();
+  updateComfort(current);
   if (current !== 'rythme') rhythm.stop();
   if (current !== 'oreille') ear.stop();
   const titles = {
@@ -404,7 +407,7 @@ const metronome = setupMetronome(() => rhythm.stop());
 const rhythm = setupRhythm(() => metronome.stop());
 const ear = setupEar(byId('ear-content'), () => state.settings);
 const backing = setupBacking(byId('backing-content'), () => state.settings);
-const musicTools = setupTools(byId('tools-content'), () => state.settings);
+const musicTools = setupTools(byId('tools-content'), () => state.settings, backing);
 setupFlashcards();
 practice.setOrientation(orientation());
 function refreshOrientation() {
@@ -414,12 +417,14 @@ function refreshOrientation() {
   renderFrets();
   if (item?.type === 'identify' || (item && result && item.type === 'locate')) board.reveal(item.cells[0].id);
   ear.resize();
+  musicTools.resize();
+  if (location.hash === '#backing') backing.resize();
 }
 narrowManche.addEventListener('change', refreshOrientation);
 setupPreferences(byId('preferences-content'), refreshOrientation);
 setupVolume();
 const compactSetup = matchMedia('(max-width: 560px)');
-function syncSetup() { setup.open = !compactSetup.matches; }
+function syncSetup() { setup.open = location.hash === '#reglages' || !compactSetup.matches; }
 syncSetup();
 compactSetup.addEventListener('change', syncSetup);
 if (!location.hash) {
@@ -429,11 +434,71 @@ if (!location.hash) {
     if (path) history.replaceState(null, '', '#' + path);
   } catch {}
 }
+const focusMode = byId('focus-mode');
+const playback = { tempo:'tempo-play', rythme:'rhythm-play', backing:'jam-play' };
+let activePage, wakeLock, pendingWake = false;
+function setFocus(enabled) {
+  document.body.classList.toggle('focused',enabled);
+  focusMode.textContent = enabled ? 'Quitter Focus' : 'Focus';
+  focusMode.setAttribute('aria-pressed',String(enabled));
+}
+function needsWake() {
+  return !document.hidden && !focusMode.hidden && byId('wake-choice').value === 'on';
+}
+async function wake() {
+  if (!needsWake()) {
+    const old = wakeLock;
+    wakeLock = undefined;
+    await old?.release().catch(()=>{});
+  } else if (!wakeLock && !pendingWake && navigator.wakeLock) {
+    pendingWake = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!needsWake()) await lock.release();
+      else {
+        wakeLock = lock;
+        lock.addEventListener('release',()=>{ if (wakeLock === lock) wakeLock = undefined; });
+      }
+    } catch { /* Le système peut refuser en mode économie d’énergie. */ }
+    finally { pendingWake = false; }
+  }
+}
+function updateComfort(page) {
+  activePage = page;
+  focusMode.hidden = !['entrainement','rythme','tempo','backing','scales'].includes(page);
+  setFocus(false);
+  wake();
+}
+focusMode.onclick = () => { setFocus(!document.body.classList.contains('focused')); window.scrollTo(0,0); };
+document.addEventListener('visibilitychange',wake);
+window.addEventListener('pagehide',()=>wakeLock?.release().catch(()=>{}));
+window.addEventListener('pageshow',wake);
+document.addEventListener('keydown',event=>{
+  if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setFocus(false);
+  if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey || event.repeat ||
+      event.target.closest('input,textarea,select,button,a,summary,dialog,[contenteditable]')) return;
+  const action = byId(playback[activePage]);
+  if (action) { event.preventDefault(); action.click(); }
+});
 renderScope();
 renderView();
 renderStorageStatus();
 ask();
-window.addEventListener('hashchange', () => renderView(true));
+const offsets = new Map();
+let traverse = false;
+if ('navigation' in window) {
+  history.scrollRestoration = 'manual';
+  window.navigation.addEventListener('navigate',event=>{
+    if (!event.hashChange) return;
+    offsets.set(location.hash,scrollY);
+    traverse = event.navigationType === 'traverse';
+  });
+}
+window.addEventListener('hashchange', () => {
+  renderView(true);
+  if (traverse) window.scrollTo(0,offsets.get(location.hash) ?? 0);
+  traverse = false;
+});
 byId('reset-session').addEventListener('click', () => {
   if ([...sessions.values()].some(stats => stats.total)) {
     resetDialog.returnValue = '';

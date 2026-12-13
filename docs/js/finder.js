@@ -5,7 +5,6 @@ import { neckOrientation } from './orientation.js';
 import { button, checkbox, field, node, phraseScore, select } from './player.js';
 import { chordCandidates, diatonicChords, keyCandidates, scaleCandidates } from './tool-model.js';
 import { instrumentStrings, position } from './trainer.js';
-import { MODES, generateChords, initialJam } from './backing-model.js';
 
 const STORAGE = 'bass-trainer.finder';
 const tabs = [['accords','Chords'],['gammes','Scales'],['tonalites','Keys']];
@@ -18,7 +17,7 @@ function row(...elements) {
   return group;
 }
 
-export function setupFinder(root, kind, settings, backing) {
+export function setupFinder(root, kind, settings) {
   const chords = kind === 'accords';
   const keys = kind === 'tonalites';
   const strings = instrumentStrings(settings);
@@ -142,15 +141,11 @@ export function setupFinder(root, kind, settings, backing) {
     }
     const controls = row(button(chords?'Accord':'Écouter',()=>play(pitches,chords)),
       button('↑ Ascendant',()=>play(pitches)),button('↓ Descendant',()=>play([...pitches].reverse())),button('Arrêter',()=>player.stop()));
-    if (!chords) controls.append(link('Voir sur le manche','scales/scales/'+c.root+'/'+c.id));
-    if (chords || MODES.includes(c.id)) controls.append(button('Ouvrir dans Backing Tracks',()=>{
-      const tonic = ROOTS[c.root];
-      const mode = chords ? type.steps.includes(3) ? 'minor':'major' : c.id;
-      const symbols = chords ? [c.symbol] : keys && progression.length ? progression.map(p=>p.symbol)
-        : generateChords({...initialJam(),tonic,mode},'I–V–vi–IV');
-      backing.use({tonic,mode,chords:symbols});
-    }));
-    controls.append(link('Encyclopédie','theorie'));
+    if (!chords) {
+      const view = link('Voir sur le manche', 'scales/scales/' + c.root + '/' + c.id);
+      view.className = 'primary action-link';
+      controls.append(view);
+    }
     part.append(controls);
     return part;
   }

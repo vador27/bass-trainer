@@ -1,3 +1,4 @@
+import { punkStudy } from './punk-study.js';
 import { audition } from './audio.js';
 import { CATEGORIES, FUNDAMENTALS_REFERENCE, LESSONS, PATHS } from './catalogue.js';
 import { createFretboard } from './fretboard.js';
@@ -129,7 +130,7 @@ export function setupTheory(getInstrument, orientation) {
         const topics = lessons.filter(lesson => lesson.category === id);
         if (!topics.length) continue;
         const group = node('details', '', 'topic-group panel');
-        group.open = searchText.trim() !== '' || id === 'bases';
+        group.open = searchText.trim() !== '';
         group.append(node('summary', name + ' · ' + topics.length), listLinks(topics.map(lesson => lesson.id)));
         index.append(group);
       }
@@ -167,6 +168,7 @@ export function setupTheory(getInstrument, orientation) {
     const review = link('quiz/' + lesson.id, 'Tester ma compréhension');
     review.className = 'primary action-link';
     content.replaceChildren(head, intro, explanation);
+    if (lesson.study) content.append(renderStudy(lesson.study));
     if (lesson.examples?.length) content.append(renderExamples(lesson));
     const related = panel('Notions associées', listLinks(lesson.related));
     const reference = node('a', 'Open Music Theory · Fundamentals');
@@ -175,6 +177,36 @@ export function setupTheory(getInstrument, orientation) {
     reference.rel = 'noopener';
     if (['bases', 'intervalles', 'gammes', 'notation', 'accords'].includes(lesson.category)) related.append(reference);
     content.append(action, review, related);
+  }
+
+  function renderStudy(bars) {
+    const score = punkStudy(bars);
+    const measures = bars.map(([symbol, bass, guitar], i) => {
+      const section = node('section', '', 'punk-bar');
+      section.append(heading(4, 'Mesure ' + (i + 1) + ' · ' + symbol));
+      for (const [name, line] of [['Basse', bass], ['Guitare', guitar]]) {
+        const grid = node('div', '', 'punk-grid');
+        grid.append(node('strong', name));
+        line.split(' ').forEach((cell, index) => {
+          const slot = node('span');
+          slot.append(node('small', index % 2 ? 'et' : String(index / 2 + 1)));
+          for (const pitch of cell.split('+')) slot.append(node('span', pitch === '-' ? '—' : pitch === '.' ? '·' : pitch));
+          grid.append(slot);
+        });
+        section.append(grid);
+      }
+      return section;
+    });
+    const player = createPlayer({ tracks: true, onTick(tick, state) {
+      const active = Math.floor(tick * bars.length / score.length);
+      measures.forEach((bar, i) => bar.classList.toggle('playing', state === 'playing' && active === i));
+    } });
+    player.setScore(score);
+    transient.push(player.stop);
+    return panel('Écouter les deux parties',
+      node('p', '4/4 · Une colonne par croche. Le tiret prolonge la note, le point indique un silence. Les notes superposées se jouent ensemble.', 'muted'),
+      node('p', 'Dans Réglages de lecture, utilise Solo pour isoler la basse ou la guitare et ajuste le tempo.'),
+      player.root, ...measures);
   }
 
   function renderExamples(lesson) {

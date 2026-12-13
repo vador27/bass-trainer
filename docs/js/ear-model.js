@@ -104,7 +104,7 @@ export function earExercise({ family, level = 0, register = 48, bpm = 90, instru
       ? [...scaleNotes.slice(0, 3), scaleNotes[1], ...scaleNotes.slice(3), root] : scaleNotes;
     const unit = PPQ / 2;
     const lead = phrase([root - 12, ...notes], { times: [0, ...notes.map((_, index) => (index + 2) * unit)], step: unit });
-    const score = format === 'backing' ? scoreOf({ ...lead, tracks: [...lead.tracks, { id: 'pedal', instrument: 'bass', volume: .28 }],
+    const score = format === 'pedal' ? scoreOf({ ...lead, tracks: [...lead.tracks, { id: 'pedal', instrument: 'bass', volume: .28 }],
       events: [...lead.events, { track: 'pedal', midi: root - 12, tick: 0, duration: lead.length }] }) : lead;
     return { ...item, score, explanation: 'Écoute les degrés autour de ' + midiName(root) + ' · ' + scale.degrees.join(' · ') + '.' };
   }

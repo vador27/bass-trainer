@@ -517,9 +517,6 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 #ear-content .neck-scroll { margin-block: 12px; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
 .lesson-block { margin-block: 14px; }
-.backing-current { font-family: var(--mono); }
-.backing-chord { min-width: 42px; text-align: center; padding: .32rem .55rem; border: 1px solid var(--line); border-radius: 6px; }
-.backing-chord.playing { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 .tools-panel > .instrument-field { margin-block: 10px; }
 .tools-panel .neck-scroll { margin-block: 10px; }
 
@@ -608,17 +605,9 @@ footer { border-top: 1px solid var(--line); padding-block: 12px; display: flex; 
 .compact-question .note-choice { padding: 4px 1px; font-size: .93rem; }
 .compact-question .neck-hint { margin: 3px 0; }
 
-.jam-stage, .jam-board, .jam-mix, .jam-chords { display: grid; gap: 12px; min-width: 0; }
-.jam-mix { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.jam-mix > div { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
-.jam-chords { grid-template-columns: repeat(auto-fit,minmax(70px,1fr)); gap: 6px; }
-.backing-chord { overflow-wrap: anywhere; }
 .fret[data-mark="preview"] span, .fret[data-mark="scale"] span { background: var(--page); color: var(--accent-secondary); border: 1px dashed currentColor; }
 .fret[data-mark="scale"] span { border-style: solid; }
-@media (max-width: 450px) { .jam-mix { grid-template-columns: 1fr; } }
 .volume-row > input[type=range] { width: 100%; min-width: 0; accent-color: var(--accent); }
-.jam-stage .volume-row { gap: 4px; }
-.jam-stage .volume-row input[type=number] { width: 4rem; }
 
 .finder-tabs { display: flex; gap: 6px; }
 .finder-tabs a { flex: 1; text-align: center; padding: 12px 4px; border-radius: 6px; text-decoration: none; color: inherit; }
@@ -636,6 +625,14 @@ footer { border-top: 1px solid var(--line); padding-block: 12px; display: flex; 
 [data-motion=reduce] * { transition: none !important; animation: none !important; }
 #focus-mode { float: right; margin: 4px 0; padding: 6px 14px; }
 #focus-mode ~ :is(.workspace, .panel, .neck-layout, .theory, .practice) { clear: both; }
-.focused :is(.app-header, footer, #neck-layout, .sidebar, #backing-content > .lesson-block, .jam-mix, #rhythm-level-info, .workout-header:has(#mode-title)) { display: none; }
+.focused :is(.app-header, footer, #neck-layout, .sidebar, #rhythm-level-info, .workout-header:has(#mode-title)) { display: none; }
 .focused .workspace { grid-template-columns: 1fr; }
 #learning-tabs { font-size: clamp(.82rem, 3.8vw, 1rem); }
+
+.punk-bar { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-block: 10px; }
+.punk-bar.playing { border-color: var(--accent); }
+.punk-grid { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 2px; margin-top: 8px; }
+.punk-grid strong { grid-column: 1 / -1; color: var(--accent-secondary); font-size: .9rem; }
+.punk-grid > span { display: flex; flex-direction: column; text-align: center; background: var(--raised); font: .875rem/1.5 var(--mono); border-radius: 4px; }
+.punk-grid small { color: var(--secondary); }
+.punk-grid > span:nth-child(even) small { color: var(--accent-secondary); }

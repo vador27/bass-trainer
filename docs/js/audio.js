@@ -112,7 +112,7 @@ function voice(audio, destination, instrument, event, at, seconds) {
   return attachVoice(note, [filter, gain], at, length + .015);
 }
 
-function stopPreview() {
+export function stopPreview() {
   auditionId += 1;
   if (preview) {
     try { preview.stop(); } catch { /* Aperçu déjà terminé. */ }

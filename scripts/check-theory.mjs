@@ -9,6 +9,16 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await until("document.querySelectorAll('.studio-tiles a').length >= 6");
   await click('.studio-tiles [href="#theorie"]');
   await until("document.querySelector('input[type=search]') && !document.querySelector('#theorie').hidden");
+  assert.equal(await evaluate("document.querySelectorAll('#theorie details[open]').length"),0);
+  await click('.encyclopedia-index details:has(a[href="#theorie/pop-punk"]) summary');
+  await click('.encyclopedia-index a[href="#theorie/punk-harmonie"]');
+  await until("document.querySelectorAll('.punk-bar').length===4 && document.querySelectorAll('#theory-content .player-mixer strong').length===2");
+  await press('Écouter');
+  await until("document.querySelector('.punk-bar.playing')");
+  await press('Arrêter');
+  console.log(await capture('pop-punk'));
+  await click('.theory-lesson-head a');
+  await until("document.querySelector('input[type=search]')");
   await evaluate("(() => { const input = document.querySelector('input[type=search]'); input.value = 'P5'; input.dispatchEvent(new Event('input')); })()");
   await click('.encyclopedia-index a[href="#theorie/quinte-juste"]');
   await until("document.querySelector('#theory-title').textContent === 'Quinte juste' && document.querySelector('.theory-graphic [data-mark=root]')");
@@ -42,5 +52,7 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await until("document.querySelector('#theory-content button[aria-pressed=true]') && !document.querySelector('#theorie').hidden");
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('bass-trainer.learning.v1')).history.length"), 2);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  await evaluate("location.hash = 'theorie/punk-contrechant'");
+  await until("document.querySelectorAll('.punk-bar').length===2");
   console.log('Théorie Chrome : recherche P5, lien direct, écoute, favoris, correction, retour, reprise des erreurs, stockage et hors ligne.');
 }));

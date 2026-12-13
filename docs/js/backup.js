@@ -1,5 +1,4 @@
 import { defaults, validVolume } from './volume.js';
-import { validateJam, JAM_KEY } from './backing-model.js';
 import { parsePitch, SCALES, SHAPE_CATEGORIES } from './music.js';
 import { validLearning } from './learning.js';
 import { FAMILIES } from './ear-model.js';
@@ -70,14 +69,6 @@ const validRhythm = row => finite(row?.at) && Object.hasOwn(METERS, row.meter)
   && ['beginner', 'intermediate', 'advanced'].includes(row.level) && count(row.matched) && count(row.missing)
   && count(row.extra) && (row.absolute === null || finite(row.absolute));
 
-function jams(value) {
-  if (!Array.isArray(value?.favorites) || value.favorites.length > 100) return;
-  const favorites = value.favorites.map(item=>{
-    if (typeof item?.name !== 'string' || !item.name.trim() || item.name.length > 70) throw new Error('Nom de favori invalide.');
-    return { name:item.name, data:validateJam(item.data) };
-  });
-  return {current:validateJam(value.current),favorites};
-}
 function finder(value) {
   if (!object(value) || !Array.isArray(value.notes) || value.notes.length > 125
       || typeof value.sequence !== 'string' || value.sequence.length > 220
@@ -109,14 +100,13 @@ function setting(key,choices) {
 
 const domains = {
   volume: {key:'bass-trainer.volume',validate:value=>validVolume(value) ? Object.fromEntries(Object.keys(defaults).map(k=>[k,value[k]])) : undefined},
-  jams: {key:JAM_KEY,validate:jams},
   finder: {key:'bass-trainer.finder',validate:finder},
   rhythmOptions: {key:'bass-trainer.rhythm-options',validate:rhythmOptions},
   visuals: {key:'bass-trainer.visuals',validate:visuals},
   hand: setting('hand',['right','left']),
   wake: setting('wake',['on','off']),
   motion: setting('motion',['auto','reduce']),
-  launch: setting('launch',['accueil','apprendre','pratiquer','explorer','entrainement','backing','last']),
+  launch: setting('launch',['accueil','apprendre','pratiquer','explorer','entrainement','last']),
   last: {key:'bass-trainer.last',raw:true,validate:value=>typeof value === 'string' && /^[a-z0-9/-]{1,120}$/i.test(value) ? value : undefined},
   practice: { key: 'angle-mort.bass-trainer.v1', validate: practice },
   theory: { key: 'bass-trainer.learning.v1', validate: study },
@@ -155,6 +145,12 @@ export function parseBackup(text) {
   if (value?.format !== FORMAT || value.version !== 1 || !object(value.data)) throw new Error('Ce fichier n’est pas une sauvegarde Bass Trainer compatible.');
   const data = {};
   for (const [name, valueInFile] of Object.entries(value.data)) {
+    // Les sauvegardes 0.8.0 peuvent contenir des accompagnements retirés.
+    if (name === 'jams') continue;
+    if (['launch','last'].includes(name) && valueInFile === 'backing') {
+      data[name] = 'explorer';
+      continue;
+    }
     if (!Object.hasOwn(domains, name)) throw new Error('Ce fichier contient un domaine de données inconnu.');
     const validated = domains[name].validate(valueInFile);
     if (validated === undefined) throw new Error('Les données ne sont pas valides pour le domaine ' + name + '.');
@@ -183,8 +179,6 @@ export function mergeBackup(local, incoming, uuid = () => crypto.randomUUID()) {
   }
   if (local.ear && incoming.ear) data.ear = mergeMap(local.ear, incoming.ear, record => record.total);
   if (local.rhythm && incoming.rhythm) data.rhythm = rawDedup([...local.rhythm, ...incoming.rhythm]).sort((x, y) => x.at - y.at).slice(-120);
-  if (local.jams && incoming.jams) data.jams = {current:local.jams.current,
-    favorites:rawDedup([...local.jams.favorites,...incoming.jams.favorites])};
   if (local.projects && incoming.projects) {
     const projects = [...local.projects];
     const content = ({ id, ...rest }) => JSON.stringify(rest);

@@ -9,7 +9,7 @@ test('each ear exercise has audible events and a matching theory lesson', () => 
   for (const [family, [, , lesson]] of Object.entries(FAMILIES)) {
     assert.ok(LESSONS.some(entry => entry.id === lesson));
     for (const level of [0, 1, 2]) {
-      const item = earExercise({ family, level, strings, format: 'backing' }, () => .62);
+      const item = earExercise({ family, level, strings, format: 'pedal' }, () => .62);
       assert.ok(item.score.events.length);
       if (item.choices) assert.equal(item.choices.filter(([choice]) => choice === item.answer).length, 1);
       if (item.grid) assert.ok(item.answer.every(step => Number.isInteger(step) && step >= 0 && step < item.grid));

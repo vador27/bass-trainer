@@ -1,15 +1,14 @@
 const base = new URL('./', self.location.href);
 const cachePrefix = 'angle-mort/' + base.pathname + '/';
-const version = cachePrefix + '19';
+const version = cachePrefix + '20';
 const assets = [
   './index.html', './assets/styles/app.css', './js/app.js', './js/trainer.js',
   './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js', './js/shell.js',
   './js/flashcards.js', './js/rhythm.js', './js/notation-glyphs.js', './manifest.webmanifest',
   './js/volume.js', './js/audio.js', './js/timeline.js',
-  './js/catalogue.js', './js/learning.js', './js/player.js', './js/theory.js', './js/rhythm-study.js',
+  './js/catalogue.js', './js/punk-study.js', './js/learning.js', './js/player.js', './js/theory.js', './js/rhythm-study.js',
   './js/ear-model.js', './js/ear.js',
   './js/project.js', './js/midi.js', './js/download.js',
-  './js/backing-model.js', './js/backing.js',
   './js/tool-model.js', './js/tools.js', './js/finder.js', './js/tuner.js',
   './js/backup.js', './js/orientation.js', './js/preferences.js', './js/pwa.js',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/apple-touch-icon.png',

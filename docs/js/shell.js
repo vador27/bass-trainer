@@ -13,7 +13,6 @@ const GROUPS = [
     ['scales/scales', 'Gammes', 'Voir les notes et les degrés sur le manche.', 'fret'],
     ['scales/shapes', 'Formes', 'Retrouver des formes transposables.', 'shapes'],
     ['outils/accords', 'Music Finder', 'Identifier les accords, gammes et tonalités.', 'shapes'],
-    ['backing', 'Backing Tracks', 'Jouer avec une batterie et un piano.', 'disc'],
     ['outils/accordeur', 'Accordeur', 'Accorder ta basse ou écouter une référence.', 'tool'],
     ['outils/transposer', 'Transpositeur', 'Changer la tonalité des notes ou des accords.', 'wave'],
   ] },
@@ -56,7 +55,7 @@ function availableGroups() {
 export function resolveRoute(hash) {
   const path = hash.replace(/^#/, '');
   const redirects = new Map([
-    ['apprendre', 'theorie'], ['creer', 'explorer'], ['composition', 'backing'], ['mes-compositions', 'reglages'],
+    ['apprendre', 'theorie'], ['creer', 'explorer'], ['composition', 'explorer'], ['backing', 'explorer'], ['mes-compositions', 'reglages'],
     ['outils', 'explorer'], ['outils/cycle', 'scales/scales'], ['outils/tempo', 'tempo'],
     ['outils/intervalles', 'theorie/intervalles'], ['outils/manche', 'outils/accords'],
     ['outils/analyse', 'outils/accords'],

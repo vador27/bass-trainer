@@ -7,7 +7,7 @@ import { setupFinder } from './finder.js';
 const asList = text => text.trim().split(/[\s,;|–]+/u).filter(Boolean);
 const textInput = value => Object.assign(node('input'), { type: 'text', value, spellcheck: false, maxLength: 280 });
 
-export function setupTools(container, settings, backing) {
+export function setupTools(container, settings) {
   const panel = node('div');
   container.append(panel);
   let finder;
@@ -74,7 +74,7 @@ export function setupTools(container, settings, backing) {
       cleanup = tool.stop;
     } else if (next === 'transposer') transpose();
     else {
-      finder = setupFinder(shell('Music Finder'),next,settings(),backing);
+      finder = setupFinder(shell('Music Finder'),next,settings());
       cleanup = finder.destroy;
     }
   }

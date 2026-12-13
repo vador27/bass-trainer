@@ -13,10 +13,9 @@ const files = new Set([
   'sw.js', 'manifest.webmanifest', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'assets/icons/apple-touch-icon.png', 'assets/licenses/notation-ofl.txt',
   'js/volume.js', 'js/audio.js', 'js/timeline.js',
-  'js/catalogue.js', 'js/learning.js', 'js/player.js', 'js/theory.js', 'js/rhythm-study.js',
+  'js/catalogue.js', 'js/punk-study.js', 'js/learning.js', 'js/player.js', 'js/theory.js', 'js/rhythm-study.js',
   'js/ear-model.js', 'js/ear.js',
   'js/project.js', 'js/midi.js', 'js/download.js',
-  'js/backing-model.js', 'js/backing.js',
   'js/tool-model.js', 'js/tools.js', 'js/finder.js', 'js/tuner.js',
   'js/backup.js', 'js/orientation.js', 'js/preferences.js', 'js/pwa.js',
 ]);

@@ -23,7 +23,7 @@ await withLocalSite(base => withChrome(async ({cdp,evaluate,until,capture}) => {
   const failures = [];
   for (const [w,h] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1366,768],[1920,1080],[844,390],[667,375]]) {
     await viewport(w,h);
-    for (const route of ['accueil','reglages','apprendre','quiz','oreille','rythme','tempo','scales/scales','scales/shapes','outils/accords','outils/accordeur','outils/transposer','backing','entrainement']) {
+    for (const route of ['accueil','reglages','apprendre','theorie/punk-harmonie','quiz','oreille','rythme','tempo','scales/scales','scales/shapes','outils/accords','outils/accordeur','outils/transposer','entrainement']) {
       await visit(route,route==='apprendre'?'theorie':undefined);
       const width = await evaluate('document.documentElement.scrollWidth');
       if (width>w) failures.push({route,w,width});

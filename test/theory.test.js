@@ -1,3 +1,4 @@
+import { punkStudy } from '../docs/js/punk-study.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CATEGORIES, LESSONS, PATHS } from '../docs/js/catalogue.js';
@@ -44,4 +45,19 @@ test('une consultation seule ne compte pas comme maîtrise, une erreur déclench
   gradeLesson(data, { topic: 'quinte-juste', level: 1 }, false, day * 3);
   assert.equal(lessonStatus(data, 'quinte-juste', day * 3), 'À réviser');
   assert.ok(validLearning(data));
+});
+
+
+test('pop-punk · cinq études à deux voix, huit subdivisions par mesure et basse de G/B', () => {
+  const lessons = LESSONS.filter(item=>item.category === 'styles');
+  assert.equal(lessons.length,5);
+  for (const lesson of lessons) {
+    const score = punkStudy(lesson.study);
+    assert.deepEqual(score.tracks.map(t=>t.id),['bass','guitar']);
+    assert.equal(score.bars,lesson.study.length);
+    assert.ok(findLessons('pop punk').includes(lesson));
+    for (const track of score.tracks) assert.ok(score.events.some(e=>e.track===track.id));
+  }
+  const score = punkStudy(lessons.find(l=>l.id==='punk-harmonie').study);
+  assert.deepEqual(score.events.filter(e=>e.tick===1920).map(e=>e.midi),[35,43,50]);
 });

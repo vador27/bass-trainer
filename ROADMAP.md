@@ -1,4 +1,8 @@
-# Bass Trainer 0.8.0
+# Bass Trainer 0.8.1
+
+Retrait de Backing Tracks, simplification de Music Finder, correction et annulation des tests auditifs. L’encyclopédie démarre repliée et propose cinq fiches d’écriture pop-punk avec grilles et exemples audio. Cache 20.
+
+## Historique 0.8.0
 
 Branche de développement `codex/studio-080` issue de la version publique 0.7.0 (`d821d72`). Les anciens projets restent exportables.
 

@@ -27,7 +27,7 @@ export function setupPreferences(container, orientationChanged) {
     return control;
   }
   const launch = choice('launch', [['accueil', 'Accueil'], ['apprendre', 'Apprendre'], ['pratiquer', 'Pratiquer'],
-    ['explorer', 'Explorer'], ['entrainement', 'Manche'], ['backing', 'Backing Tracks'], ['last', 'Dernier module']], 'accueil');
+    ['explorer', 'Explorer'], ['entrainement', 'Manche'], ['last', 'Dernier module']], 'accueil');
   general.append(node('summary', 'Général'), field('Au démarrage', launch));
   general.id = 'general-settings';
   const theme = choice('theme', [['dark', 'Dark Studio'], ['light', 'Light Studio'], ['auto', 'Automatique']], 'dark');
@@ -134,8 +134,8 @@ export function setupPreferences(container, orientationChanged) {
 
 import { changeVolume, toggleMute, volumeSetting } from './volume.js';
 import { icon } from './shell.js';
-const labels = { master: 'Volume général', tempo: 'Métronome', rhythm: 'Rhythm Trainer', drums: 'Drums',
-  piano: 'Piano', theory: 'Théorie', ear: 'Ear Training', neck: 'Manche et Music Finder' };
+const labels = { master: 'Volume général', tempo: 'Métronome', rhythm: 'Rhythm Trainer',
+  theory: 'Théorie', ear: 'Ear Training', neck: 'Manche et Music Finder' };
 
 export function volumeControl(key, compact = false) {
   const wrap = node('div', '', 'volume-row');

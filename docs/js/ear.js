@@ -1,4 +1,4 @@
-import { audition } from './audio.js';
+import { audition, stopPreview } from './audio.js';
 import { earExercise, earLevel, FAMILIES, gradeSequence, INTERVAL_CHOICES, recordEar } from './ear-model.js';
 import { createFretboard } from './fretboard.js';
 import { midiName, ROOTS } from './music.js';
@@ -34,7 +34,7 @@ export function setupEar(container, settings) {
   const direction = select([['up', 'Ascendante'], ['down', 'Descendante'], ['harmonic', 'Harmonique']]);
   const compound = checkbox();
   const arpeggio = checkbox();
-  const format = select([['up', 'Ascendante'], ['down', 'Descendante'], ['motif', 'Mélodie'], ['backing', 'Avec note de pédale']]);
+  const format = select([['up', 'Ascendante'], ['down', 'Descendante'], ['motif', 'Mélodie'], ['pedal', 'Avec note de pédale']]);
   const answerMode = select([['names', 'Noms des notes'], ['keys', 'Clavier'], ['degrees', 'Scale Degrees'], ['neck', 'Manche']]);
   const key = select([['random', 'Aléatoire'], ...ROOTS.map((name, index) => [index, name])]);
   const count = numberInput(5, 1, 30);
@@ -71,16 +71,30 @@ export function setupEar(container, settings) {
   const feedback = node('div', '', 'quiz-correction');
   feedback.setAttribute('role', 'status');
   const reference = button('Écouter la note de référence', () => hear(item.reference));
-  const back = button('Choisir un exercice', () => { stop(); showSetup(); start.focus(); });
+  const cancel = button('Annuler le test', () => {
+    stopPreview();
+    stop();
+    showSetup();
+    stats.textContent = 'Test annulé. ' + stats.textContent;
+    start.focus();
+  });
   const next = button('Question suivante', advance, true);
   const actions = node('div', '', 'actions');
-  actions.append(next, back);
-  exercise.append(progress, prompt, reference, player.root, feedback, responsePlayer.root, actions, response);
+  actions.append(next);
+  const header = node('div', '', 'workout-header');
+  header.append(progress, cancel);
+  exercise.append(header, prompt, reference, player.root, feedback, responsePlayer.root, actions, response);
   container.append(setup, exercise);
 
   const own = () => history[family.value] ?? {};
   const stop = () => { player.stop(); responsePlayer.stop(); };
   function showSetup() {
+    board?.destroy();
+    board = undefined;
+    resizeBoard = () => {};
+    session = item = undefined;
+    answer = [];
+    response.replaceChildren();
     exercise.hidden = true;
     setup.hidden = false;
     const id = family.value;
@@ -106,8 +120,9 @@ export function setupEar(container, settings) {
   function advance() {
     stop();
     if (session.index >= session.count) {
+      const summary = session.passed + '/' + session.count + ' réponses justes. ';
       showSetup();
-      stats.textContent = 'Session : ' + session.passed + '/' + session.count + ' réponses justes. ' + stats.textContent;
+      stats.textContent = summary + stats.textContent;
       start.focus();
       return;
     }
@@ -126,6 +141,7 @@ export function setupEar(container, settings) {
     feedback.hidden = next.hidden = responsePlayer.root.hidden = true;
     answer = [];
     done = false;
+    board?.destroy();
     board = undefined;
     resizeBoard = () => {};
     if (item.choices) {
@@ -151,10 +167,14 @@ export function setupEar(container, settings) {
     try { localStorage.setItem(EAR_KEY, JSON.stringify(history)); } catch {}
     for (const control of response.querySelectorAll('button')) control.disabled = true;
     feedback.dataset.answer = correct ? 'right' : 'wrong';
-    feedback.textContent = (correct ? 'Correct. ' : 'À revoir. ') + details + ' ' + item.explanation;
+    const solution = item.choices?.find(([value]) => value === item.answer)[1] ?? item.explanation;
+    feedback.replaceChildren(node('strong', (correct ? 'Correct · ' : 'Bonne réponse · ') + solution));
+    if (!correct) feedback.append(node('p', item.choices ? 'Ton choix · ' + details : details));
+    if (item.choices) feedback.append(node('p', item.explanation));
     feedback.hidden = next.hidden = false;
     next.textContent = session.index < session.count ? 'Question suivante' : 'Voir le résultat';
     next.focus({ preventScroll: true });
+    feedback.scrollIntoView({ block: 'nearest' });
   }
 
   function rhythmAnswer() {
@@ -186,7 +206,8 @@ export function setupEar(container, settings) {
     const erase = button('Effacer la dernière note', () => { answer.pop(); show(); });
     const verify = button('Vérifier', () => {
       const stats = gradeSequence(item.answer, answer);
-      check(stats.correct, 'hauteurs', stats.notes + '/' + item.answer.length + ' hauteurs · ' + stats.contour
+      const expected = degrees && !useNeck ? 'Scale Degrees · ' + item.answer.map(midi => degree[midi - item.reference]).join(' → ') + '. ' : '';
+      check(stats.correct, 'hauteurs', expected + stats.notes + '/' + item.answer.length + ' hauteurs · ' + stats.contour
         + '/' + (item.answer.length - 1) + ' mouvements du contour.');
       responsePlayer.setScore(phraseScore(answer, { bpm: item.score.bpm, instrument: item.score.tracks[0].instrument }));
       responsePlayer.root.querySelector('.primary').textContent = 'Écouter ma réponse';
@@ -200,9 +221,9 @@ export function setupEar(container, settings) {
     function show() {
       sequence.textContent = (answer.length ? answer.map(midi => degrees && !useNeck ? degree[midi - item.reference] : midiName(midi)).join(' · ')
         : 'Choisis les ' + item.answer.length + ' notes dans l’ordre.') + ' (' + answer.length + '/' + item.answer.length + ')';
-      verify.disabled = answer.length !== item.answer.length;
-      erase.disabled = answer.length === 0;
-      board?.paint(cell => ({ enabled: answer.length < item.answer.length, mark: cell.midi === answer.at(-1) ? 'selected' : '' }));
+      verify.disabled = done || answer.length !== item.answer.length;
+      erase.disabled = done || answer.length === 0;
+      board?.paint(cell => ({ enabled: !done && answer.length < item.answer.length, mark: cell.midi === answer.at(-1) ? 'selected' : '' }));
     }
     function add(midi) {
       if (done || answer.length >= item.answer.length) return;

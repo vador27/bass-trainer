@@ -10,7 +10,6 @@ import { setupRhythm } from './rhythm.js';
 import { resolveRoute, setupShell } from './shell.js';
 import { setupTheory } from './theory.js';
 import { setupEar } from './ear.js';
-import { setupBacking } from './backing.js';
 import { setupTools } from './tools.js';
 import { neckOrientation } from './orientation.js';
 import { setupPreferences, setupVolume } from './preferences.js';
@@ -366,7 +365,7 @@ function renderView(moveFocus = false) {
   const titles = {
     accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title', quiz: 'quiz-title',
     rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title',
-    backing: 'backing-title', outils: 'tools-title', reglages: 'preferences-title',
+    outils: 'tools-title', reglages: 'preferences-title',
   };
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
   const preferences = current === 'reglages';
@@ -393,7 +392,6 @@ function renderView(moveFocus = false) {
     if (mode === 'scales' && parameter && variant) practice.setScale(parameter, variant);
   }
   theory.show(current, mode);
-  backing.show(current);
   musicTools.show(current, mode, parameter);
   shell.update(route);
   if (moveFocus) {
@@ -406,8 +404,7 @@ setupSettings();
 const metronome = setupMetronome(() => rhythm.stop());
 const rhythm = setupRhythm(() => metronome.stop());
 const ear = setupEar(byId('ear-content'), () => state.settings);
-const backing = setupBacking(byId('backing-content'), () => state.settings);
-const musicTools = setupTools(byId('tools-content'), () => state.settings, backing);
+const musicTools = setupTools(byId('tools-content'), () => state.settings);
 setupFlashcards();
 practice.setOrientation(orientation());
 function refreshOrientation() {
@@ -418,7 +415,6 @@ function refreshOrientation() {
   if (item?.type === 'identify' || (item && result && item.type === 'locate')) board.reveal(item.cells[0].id);
   ear.resize();
   musicTools.resize();
-  if (location.hash === '#backing') backing.resize();
 }
 narrowManche.addEventListener('change', refreshOrientation);
 setupPreferences(byId('preferences-content'), refreshOrientation);
@@ -435,7 +431,7 @@ if (!location.hash) {
   } catch {}
 }
 const focusMode = byId('focus-mode');
-const playback = { tempo:'tempo-play', rythme:'rhythm-play', backing:'jam-play' };
+const playback = { tempo:'tempo-play', rythme:'rhythm-play' };
 let activePage, wakeLock, pendingWake = false;
 function setFocus(enabled) {
   document.body.classList.toggle('focused',enabled);
@@ -465,7 +461,7 @@ async function wake() {
 }
 function updateComfort(page) {
   activePage = page;
-  focusMode.hidden = !['entrainement','rythme','tempo','backing','scales'].includes(page);
+  focusMode.hidden = !['entrainement','rythme','tempo','scales'].includes(page);
   setFocus(false);
   wake();
 }

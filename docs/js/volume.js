@@ -1,4 +1,4 @@
-export const defaults = { master: 70, tempo: 80, rhythm: 80, drums: 80, piano: 55, theory: 75, ear: 75, neck: 75, mute: false };
+export const defaults = { master: 70, tempo: 80, rhythm: 80, theory: 75, ear: 75, neck: 75, mute: false };
 const levels = { ...defaults };
 export function validVolume(value) {
   return value && Object.keys(defaults).every(key => key === 'mute' ? typeof value.mute === 'boolean'
@@ -6,7 +6,7 @@ export function validVolume(value) {
 }
 try {
   const saved = JSON.parse(localStorage.getItem('bass-trainer.volume'));
-  if (validVolume(saved)) Object.assign(levels, saved);
+  if (validVolume(saved)) for (const key of Object.keys(defaults)) levels[key] = saved[key];
 } catch {}
 let master;
 const buses = new Map();

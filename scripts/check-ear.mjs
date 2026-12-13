@@ -15,7 +15,15 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await until("document.querySelector('#ear-content .studio-player .primary').textContent === 'Pause'");
   await press('Perfect Fifth');
   assert.equal(await evaluate("document.querySelector('#ear-content .quiz-correction').dataset.answer"), 'right');
-  await press('Choisir un exercice');
+  await press('Question suivante');
+  await evaluate("[...document.querySelectorAll('#ear-content .quiz-choices button')].find(b=>b.textContent!=='Perfect Fifth').click()");
+  assert.equal(await evaluate("document.querySelector('#ear-content .quiz-correction strong').textContent"), 'Bonne réponse · Perfect Fifth');
+  await press('Question suivante');
+  await press('Écouter');
+  await press('Annuler le test');
+  await until("document.querySelector('#ear-content select').offsetWidth && !document.querySelector('#ear-content .quiz-choices')");
+  assert.equal(await evaluate("JSON.parse(localStorage.getItem('bass-trainer.ear.v1')).interval.total"),2);
+  assert.equal(await evaluate("document.querySelector('#ear-content .studio-player .primary').textContent"),'Écouter');
   await evaluate("{ const family = document.querySelector('#ear-content select'); family.value = 'bass'; family.dispatchEvent(new Event('change')); }");
   await press('Commencer');
   await until("document.querySelector('#ear-content .neck.vertical')");
@@ -30,5 +38,16 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await until("document.querySelector('#oreille').hidden");
   assert.equal(await evaluate("[...document.querySelectorAll('#ear-content .studio-player .primary')].some(b => b.textContent === 'Pause')"), false);
   assert.deepEqual(await evaluate("Object.keys(JSON.parse(localStorage.getItem('bass-trainer.ear.v1'))).sort()"), ['bass', 'interval']);
+  await evaluate("location.hash='oreille'");
+  await until("!document.querySelector('#oreille').hidden");
+  await press('Annuler le test');
+  for (const id of ['rhythm','melody']) {
+    await evaluate("{const f=document.querySelector('#ear-content select'); f.value='"+id+"'; f.dispatchEvent(new Event('change'));}");
+    await press('Commencer');
+    if (id === 'melody') for (let i=0; i<4; i++) await click('#ear-content .ear-notes button');
+    await press('Vérifier');
+    assert.match(await evaluate("document.querySelector('#ear-content .quiz-correction strong').textContent"),id==='rhythm' ? /Bonne réponse · Attaques aux cases/ : /Bonne réponse · [A-G]/);
+    await press('Annuler le test');
+  }
   console.log('Oreille Chrome : accès depuis l’accueil, écoute, intervalles, doigtés équivalents, comparaison et progression par famille.');
 }));

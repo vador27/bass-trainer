@@ -2,7 +2,7 @@ export const CATEGORIES = {
   bases: 'Fondamentaux', notation: 'Lecture et notation', rythme: 'Rythme et métrique',
   intervalles: 'Intervalles', gammes: 'Gammes et modes', accords: 'Accords et arpèges',
   harmonie: 'Harmonie et progressions', melodie: 'Composition et mélodie', basse: 'Théorie appliquée à la basse',
-  styles: 'Analyse stylistique', oreille: 'Formation auditive',
+  styles: 'Écrire du pop-punk', oreille: 'Formation auditive',
 };
 
 // Tous les extraits sont originaux. Les nombres des exemples sont des demi-tons relatifs à la Root.
@@ -185,12 +185,63 @@ export const LESSONS = [
     { examples: [['Attaques régulières', [0, 0, 0, 0]], ['Attaques avec espace', [0, 0, 0], false, [0, 480, 1440]]] }),
 
   lesson('pop-punk', 'styles', 'Écrire une ligne pop-punk', 'Pop-punk Bass Writing', ['punk rock', 'power chords', 'pick', 'croches'],
-    'Les croches régulières et les progressions qui bouclent offrent un point de départ pour explorer le pop-punk.',
-    'Une guitare en power chords peut laisser la tierce indéterminée. Une basse peut soutenir les fondamentales, doubler certaines attaques de batterie ou introduire un motif mélodique entre les changements. Ces possibilités dépendent de l’arrangement.',
-    'Sur C–G–Am–F, joue un passage de croches sur les fondamentales, puis ajoute un mouvement G–A avant un retour à Am.',
-    'Ni la vitesse ni I–V–vi–IV ne suffisent à définir le genre. Compare les accents, les durées et la place de chaque instrument.',
-    ['progressions', 'ligne-root-fifth', 'groove'], ['Que laisse souvent indéterminé un power chord ?', 'La qualité majeure ou mineure', 'La fondamentale', 'La présence de la quinte', 'Le nombre de cordes de la basse'],
-    { level: 2, examples: [['Fondamentales', [0, 0, 7, 7, 9, 9, 5, 5]], ['Avec mouvement mélodique', [0, 4, 7, 7, 9, 12, 5, 7]]] }),
+    'Pose quatre mesures en C Major. Joue C, G, Am puis F. Chaque accord dure quatre temps et la basse attaque huit fois par mesure.',
+    'Compte « 1 et 2 et 3 et 4 et ». Sur les chiffres, accentue légèrement la corde. Sur les « et », garde une attaque plus légère. La guitare laisse sonner un Power Chord par mesure. Écoute ce que les huit attaques de basse apportent au mouvement.',
+    'En Standard, joue C sur la corde A case 3, G sur E case 3, A sur la corde A à vide et F sur E case 1. Commence à 90 BPM. Quand les changements tombent sur le 1, remplace la dernière attaque de chaque mesure par un silence.',
+    'Un Power Chord ne contient pas de Third. Ici, le contexte de C Major suggère Am sur A5. La suite du parcours montre comment le faire entendre.',
+    ['punk-riff', 'punk-melodie', 'progressions', 'groove'], ['Quelle note de basse pose la Root sous A5 ?', 'A', 'C', 'E', 'G'],
+    { study: [
+      ['C5', 'C2 C2 C2 C2 C2 C2 C2 C2', 'C3+G3 - - - - - - -'],
+      ['G5', 'G1 G1 G1 G1 G1 G1 G1 G1', 'G2+D3 - - - - - - -'],
+      ['A5', 'A1 A1 A1 A1 A1 A1 A1 A1', 'A2+E3 - - - - - - -'],
+      ['F5', 'F1 F1 F1 F1 F1 F1 F1 F1', 'F2+C3 - - - - - - -'],
+    ] }),
+
+  lesson('punk-riff', 'styles', 'Construire un riff de guitare', 'Power Chords & Palm Muting', ['pop punk', 'guitar riff', 'guitare', 'accents'],
+    'Crée un riff reconnaissable avec deux Power Chords et un silence. C5 associe C et G. F5 associe F et C.',
+    'À la guitare en Standard, joue C5 sur A case 3 et D case 5. Pour F5, passe sur E case 1 et A case 3. Joue les trois premières attaques courtes avec un léger Palm Muting près du chevalet. Coupe sur le « et » de 2. Ouvre le son sur 3 et laisse vibrer.',
+    'À la basse, reprends les trois attaques de C puis tiens le C du temps 3. Sur le « et » de 4, joue E pour rejoindre F un demi-ton plus haut. Compare avec une version où tu laisses le dernier demi-temps vide.',
+    'Le lecteur illustre le placement et la durée. La pression de la paume se travaille sur la guitare. Si le silence se remplit de bruit, relâche la pression de la main gauche en gardant les doigts sur les cordes.',
+    ['punk-melodie', 'quinte-juste', 'syncopes'], ['Dans cet exemple, quelle note prépare F par un Half Step ascendant ?', 'E', 'D', 'G', 'A'],
+    { study: [
+      ['C5', 'C2 C2 C2 . C2 - - E2', 'C3+G3 C3+G3 C3+G3 . C3+G3 - - -'],
+      ['F5', 'F2 F2 F2 . F2 - - -', 'F2+C3 F2+C3 F2+C3 . F2+C3 - - -'],
+    ] }),
+
+  lesson('punk-melodie', 'styles', 'Créer un Hook mélodique à la basse', 'Bass Hook & Passing Tones', ['pop punk', 'mélodie', 'motif', 'basse', 'hook'],
+    'Un Hook de basse se retient plus facilement si sa deuxième moitié rappelle la première. Chante C–E–G–E, puis réponds par A–C–E–C.',
+    'Les deux groupes montent de la Root vers la Third et la Fifth, puis reviennent sur la Third. E donne la couleur Major à C5 et C donne la couleur Minor à A5. Le contour et le rythme restent identiques alors que les intervalles changent.',
+    'Joue C2 sur A case 3, E2 sur D case 2 et G2 sur G à vide. Pour la réponse, pars de A à vide. À la fin de la première mesure, B1 sur le « et » de 4 relie C2 à A1. Rejoue sans B et compare le retour au début.',
+    'Pour obtenir un refrain chantable, garde le rythme du Hook et modifie seulement les deux dernières notes. Vérifie que tu peux encore le fredonner sans la basse.',
+    ['punk-harmonie', 'notes-de-passage', 'arpeges'], ['Sur A5, quelle note du Hook fait entendre la Minor Third ?', 'C', 'C♯', 'E', 'A'],
+    { level: 2, study: [
+      ['C5', 'C2 - E2 G2 - E2 C2 B1', 'C3+G3 - - - C3+G3 - - -'],
+      ['A5', 'A1 - C2 E2 - C2 A1 B1', 'A2+E3 - - - A2+E3 - - -'],
+    ] }),
+
+  lesson('punk-harmonie', 'styles', 'Changer l’harmonie avec la basse', 'Bass Inversions & Voice Leading', ['pop punk', 'harmonies', 'slash chords', 'renversements'],
+    'Transforme C–G–Am–F en C–G/B–Am–F. La guitare garde ses accords et la basse dessine C–B–A–F.',
+    'Dans G/B, la lettre après la barre indique la note la plus grave. B est la Major Third de G. Sous les notes G et D de la guitare, elle complète le G Major et crée une First Inversion. Le mouvement C–B–A remplace deux sauts par deux pas descendants.',
+    'Joue les trois premières mesures sur la corde A, cases 3, 2 puis 0. Termine sur la corde E case 1. Coupe ensuite la piste de basse et joue G1 au lieu de B1 dans la deuxième mesure. Écoute quelle version conduit le mieux à Am.',
+    'Si la guitare joue un G plus grave que ton B, l’ensemble ne fait plus entendre G/B. Vérifie le registre réel de chaque instrument.',
+    ['punk-contrechant', 'renversements', 'tierces'], ['Quelle note doit être la plus grave dans G/B ?', 'B', 'G', 'D', 'A'],
+    { level: 2, study: [
+      ['C', 'C2 - C2 - C2 - C2 -', 'C3+E3+G3 - - - - - - -'],
+      ['G/B', 'B1 - B1 - B1 - B1 -', 'G2+D3 - - - - - - -'],
+      ['Am', 'A1 - A1 - A1 - A1 -', 'A2+C3+E3 - - - - - - -'],
+      ['F', 'F1 - F1 - F1 - F1 -', 'F2+A2+C3 - - - - - - -'],
+    ] }),
+
+  lesson('punk-contrechant', 'styles', 'Écrire une réponse de basse au refrain', 'Call and Response & Countermelody', ['pop punk', 'contrechant', 'mélodie', 'refrain', 'harmonie'],
+    'Laisse la guitare poser une question sur les temps 1 et 2. Réponds à la basse sur 3 et 4, dans le silence laissé par le riff.',
+    'La première mesure commence avec C tenu en bas et E–G–E en haut. Quand la guitare se tait, la basse répond par G–E–D–C. Dans la deuxième mesure, garde le rythme et adapte la réponse à Am avec E–C–B–A. Les deux phrases finissent sur la Root.',
+    'Isole la guitare et chante ta réponse avant de jouer. Enregistre un couplet où tu tiens chaque Root toute la mesure, puis un refrain avec les réponses. Pour la dernière répétition, garde le silence sur le temps 4 afin de préparer la reprise.',
+    'Si le chant occupe aussi les temps 3 et 4, raccourcis la réponse à deux notes ou reporte-la à la fin de la phrase vocale.',
+    ['punk-melodie', 'punk-harmonie', 'groove'], ['Dans cet exemple, à quel temps commence la réponse mélodique de la basse ?', '3', '1', '2', '4'],
+    { level: 2, study: [
+      ['C', 'C2 - - - G2 E2 D2 C2', 'E3 G3 E3 - . . . .'],
+      ['Am', 'A1 - - - E2 C2 B1 A1', 'C3 E3 C3 - . . . .'],
+    ] }),
 
   lesson('oreille-relative', 'oreille', 'Écouter les distances', 'Relative Pitch', ['ear training', 'note référence', 'dictée', 'oreille'],
     'L’oreille relative reconnaît des relations de hauteur à partir d’une note ou d’un centre tonal entendu.',
@@ -204,6 +255,7 @@ export const PATHS = [
   { title: 'Connaître son manche', topics: ['notes', 'demi-tons', 'octave', 'intervalles', 'ligne-root-fifth'] },
   { title: 'Comprendre l’harmonie', topics: ['tierces', 'triades', 'gamme-majeure', 'tonique-root', 'progressions'] },
   { title: 'Écrire une ligne de basse', topics: ['mesure', 'groove', 'ligne-root-fifth', 'notes-de-passage', 'pop-punk'] },
+  { title: 'Composer un refrain pop-punk', topics: ['pop-punk', 'punk-riff', 'punk-melodie', 'punk-harmonie', 'punk-contrechant'] },
   { title: 'Développer son oreille', topics: ['oreille-relative', 'intervalles', 'quinte-juste', 'renversements'] },
 ];
 

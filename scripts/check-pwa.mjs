@@ -77,14 +77,14 @@ await withLocalSite(async upstream => {
       const views = {
         entrainement: '#entrainement', 'scales/scales': '#scales', 'scales/shapes': '#scales',
         'theorie/quinte-juste': '#theorie', quiz: '#quiz', oreille: '#oreille', rythme: '#rythme', tempo: '#tempo',
-        apprendre: '#theorie', backing: '#backing', 'outils/accords': '#outils', 'outils/transposer': '#outils', 'outils/accordeur': '#outils', reglages: '#reglages',
+        apprendre: '#theorie', 'outils/accords': '#outils', 'outils/transposer': '#outils', 'outils/accordeur': '#outils', reglages: '#reglages',
       };
       for (const [path, selector] of Object.entries(views)) {
         await route(path);
         await until('!document.querySelector(' + JSON.stringify(selector) + ').hidden');
         assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, path);
       }
-      console.log('PWA Chrome : parcours débutant, 320 px, manifeste, attente de consentement, mise à jour, import, préférences et 14 écrans hors ligne.');
+      console.log('PWA Chrome : parcours débutant, 320 px, manifeste, attente de consentement, mise à jour, import, préférences et 13 écrans hors ligne.');
     });
   } finally { server.close(); }
 });

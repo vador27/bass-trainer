@@ -19,7 +19,8 @@ test('l’accueil et ses catégories ont une destination stable', () => {
 
 
 test('les anciens outils rejoignent les modules conservés', () => {
-  assert.equal(resolveRoute('#composition/old').page, 'backing');
+  assert.equal(resolveRoute('#composition/old').group, 'explorer');
+  assert.equal(resolveRoute('#backing').group, 'explorer');
   assert.equal(resolveRoute('#outils/tempo').page, 'tempo');
   assert.equal(resolveRoute('#outils/accordeur').group, 'explorer');
   assert.equal(resolveRoute('#mes-compositions').page, 'reglages');

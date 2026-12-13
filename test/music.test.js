@@ -3,8 +3,9 @@ import test from 'node:test';
 import { DEFAULT_SETTINGS, positions } from '../docs/js/trainer.js';
 import {
   SCALES, TRIADS, arpeggioTones, ascendingGroups, boxWindows, degreeName, fretPath, intervalTargets,
-  materialFor, rootPositions,
+  materialFor, representativeShape, rootPositions, SHAPE_CATEGORIES,
 } from '../docs/js/music.js';
+import { instrumentStrings, MAX_FRET, TUNINGS } from '../docs/js/trainer.js';
 
 const zone = settings => positions({ ...DEFAULT_SETTINGS, ...settings });
 
@@ -12,6 +13,12 @@ test('les Scale Degrees donnent l’orthographe juste, y compris E♯ en F♯ Ma
   assert.deepEqual(materialFor(4, SCALES['minor-pentatonic']).map(tone => tone.name), ['E', 'G', 'A', 'B', 'D']);
   assert.deepEqual(materialFor(6, SCALES.major).map(tone => tone.name), ['F♯', 'G♯', 'A♯', 'B', 'C♯', 'D♯', 'E♯']);
   assert.equal(degreeName(4, 10, '♭5'), 'B♭');
+});
+
+test('les gammes blues distinguent la Blue Note de son voisin diatonique', () => {
+  assert.deepEqual(materialFor(4, SCALES['minor-blues']).map(tone => tone.name), ['E', 'G', 'A', 'B♭', 'B', 'D']);
+  assert.deepEqual(materialFor(0, SCALES['major-blues']).map(tone => tone.name), ['C', 'D', 'E♭', 'E', 'G', 'A']);
+  assert.deepEqual(materialFor(4, SCALES.mixolydian).map(tone => tone.name), ['E', 'F♯', 'G♯', 'A', 'B', 'C♯', 'D']);
 });
 
 test('les positions de la Root commencent en bas et préfèrent la plus petite case à hauteur égale', () => {
@@ -58,4 +65,31 @@ test('un tracé monte sans doubler les positions équivalentes ni sauter un degr
   assert.deepEqual(path.map(id => from(id).midi), [28, 31, 35]);
   assert.deepEqual(fretPath([[from('E0')], [], [from('E7')]]), ['E0']);
   assert.equal(ascendingGroups([from('E0'), from('E3'), from('B5')]).length, 2);
+});
+
+test('la bibliothèque couvre les douze intervalles et les familles de formes complètes', () => {
+  const [intervals, triads, arpeggios, boxes] = SHAPE_CATEGORIES.map(group => group.shapes);
+  assert.deepEqual(intervals.map(shape => shape.steps), Array.from({ length: 12 }, (_, i) => [0, i + 1]));
+  assert.deepEqual(triads.map(shape => shape.steps), [[0, 4, 7], [0, 3, 7], [0, 3, 6], [0, 4, 8], [0, 2, 7], [0, 5, 7]]);
+  assert.deepEqual(arpeggios.map(shape => shape.steps),
+    [[0, 7, 12], [0, 4, 7], [0, 3, 7], [0, 4, 7, 10], [0, 3, 7, 10], [0, 4, 7, 11]]);
+  assert.deepEqual(boxes.map(shape => shape.steps), [[0, 3, 5, 7, 10, 12], [0, 2, 4, 7, 9, 12]]);
+});
+
+test('chaque forme est compacte et transposable aux deux bornes dans les six configurations', () => {
+  for (const tuning of Object.keys(TUNINGS)) {
+    for (const stringCount of [4, 5]) {
+      const strings = instrumentStrings({ tuning, stringCount });
+      for (const shape of SHAPE_CATEGORIES.flatMap(group => group.shapes)) {
+        const layout = representativeShape(strings, shape, MAX_FRET);
+        assert.ok(layout && layout.max - layout.min <= 4, shape.name + ' · ' + tuning);
+        const root = layout.cells[0];
+        for (const anchor of [layout.rootMin, layout.rootMax]) {
+          const frets = layout.cells.map(cell => anchor + cell.fret - layout.anchor);
+          assert.ok(frets.every(fret => fret >= 1 && fret <= MAX_FRET));
+          assert.deepEqual(layout.cells.map((cell, i) => cell.midi + frets[i] - root.midi - anchor), shape.steps);
+        }
+      }
+    }
+  }
 });

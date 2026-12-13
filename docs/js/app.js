@@ -26,7 +26,8 @@ const check = byId('check');
 const form = byId('settings');
 const zone = byId('zone-settings');
 const setup = byId('setup-area');
-const orientationToggle = byId('orientation-toggle');
+const narrowManche = matchMedia('(max-width: 680px)');
+const orientation = () => narrowManche.matches ? 'vertical' : 'horizontal';
 const resetDialog = byId('reset-dialog');
 const modes = byId('mode-selector').querySelectorAll('button');
 const percent = new Intl.NumberFormat('fr-CA', { style: 'percent' });
@@ -163,8 +164,8 @@ function changeSettings(settings) {
   save();
 }
 
-function renderScope() {
-  const { strings, min, max, mode, stringCount, tuning } = state.settings;
+function renderInstrumentSummary() {
+  const { strings, min, max, stringCount, tuning } = state.settings;
   const openStrings = instrumentStrings(state.settings);
   const active = openStrings.filter(string => strings.includes(string.id)).map(({ name, number }) =>
     openStrings.filter(string => string.name === name).length > 1 ? name + ' (' + number + ')' : name);
@@ -173,10 +174,14 @@ function renderScope() {
   byId('zone-summary').textContent = description;
   const compactRange = min === max ? String(min) : min + '‑' + max;
   byId('setup-summary-copy').textContent = stringCount + ' cordes · ' + TUNINGS[tuning].label
-    + ' · ' + active.join('/') + ' ' + compactRange;
+    + (zone.hidden ? '' : ' · ' + active.join('/') + ' ' + compactRange);
   byId('tuning-summary').textContent = openStrings.map(string => string.name).join(' – ');
-  for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
-  board.build(state.settings, state.orientation);
+}
+
+function renderScope() {
+  renderInstrumentSummary();
+  for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === state.settings.mode));
+  board.build(state.settings, orientation());
   practice.setSettings(state.settings);
 }
 
@@ -320,7 +325,9 @@ function renderView(moveFocus = false) {
   const current = Object.hasOwn(titles, section) ? section : 'entrainement';
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
   setup.hidden = current !== 'entrainement' && current !== 'scales';
+  zone.hidden = current !== 'entrainement';
   byId('neck-layout').hidden = setup.hidden;
+  renderInstrumentSummary();
   if (current === 'scales') practice.setMode(mode);
   for (const link of document.querySelectorAll('.section-nav a')) {
     if (link.dataset.view === current) link.setAttribute('aria-current', 'page');
@@ -336,19 +343,13 @@ setupSettings();
 const metronome = setupMetronome(() => rhythm.stop());
 const rhythm = setupRhythm(() => metronome.stop());
 setupFlashcards();
-const updateOrientation = () => {
-  orientationToggle.setAttribute('aria-pressed', String(state.orientation === 'vertical'));
-  practice.setOrientation(state.orientation === 'vertical' ? 'vertical' : 'horizontal');
-};
-orientationToggle.addEventListener('click', () => {
-  state.orientation = state.orientation === 'vertical' ? 'horizontal' : 'vertical';
-  updateOrientation();
-  board.build(state.settings, state.orientation);
+practice.setOrientation(orientation());
+narrowManche.addEventListener('change', () => {
+  practice.setOrientation(orientation());
+  board.build(state.settings, orientation());
   renderFrets();
   if (item.type === 'identify' || (result && item.type === 'locate')) board.reveal(item.cells[0].id);
-  save();
 });
-updateOrientation();
 const compactSetup = matchMedia('(max-width: 560px)');
 function syncSetup() { setup.open = !compactSetup.matches; }
 syncSetup();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { generateRhythm, rhythmTimeline } from '../docs/js/rhythm.js';
+import { generateRhythm, MAX_MEASURES, rhythmTimeline } from '../docs/js/rhythm.js';
 
 test('les deux mesures remplissent exactement quatre temps à chaque niveau', () => {
   const horizons = { beginner: 4, intermediate: 2, advanced: 1 };
@@ -31,4 +31,14 @@ test('le décompte et les silences conservent les décalages du rythme', () => {
   assert.equal(timeline.duration, 6);
   assert.deepEqual(timeline.events.filter(event => !event.rest).map(event => event.at),
     [2.25, 2.5, 3, 4.25, 4.5, 5]);
+});
+
+test('une mesure sépare deux départs et la lecture suit le nombre de mesures demandé', () => {
+  const measures = generateRhythm('beginner', () => 0, MAX_MEASURES);
+  assert.equal(measures.length, 8);
+  const timeline = rhythmTimeline(measures, 120, true);
+  assert.equal(timeline.events.find(event => event.bar === 7).at, 16);
+  assert.equal(timeline.duration, 18);
+  assert.equal(generateRhythm('advanced', () => .99, 1).length, 1);
+  assert.throws(() => generateRhythm('beginner', Math.random, 9), RangeError);
 });

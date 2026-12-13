@@ -11,7 +11,7 @@ export function element(tag, label, className) {
   return node;
 }
 
-export function createFretboard(neck, scroll, hint, onPick) {
+export function createFretboard(neck, scroll, hint, onPick = () => {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'fret-path';
   canvas.setAttribute('aria-hidden', 'true');
@@ -19,12 +19,13 @@ export function createFretboard(neck, scroll, hint, onPick) {
   let anchor;
   let vertical = false;
   let paths = [];
+  let outline = false;
 
-  function build(settings, orientation = 'horizontal') {
+  function build(settings, orientation = 'horizontal', { columns, relativeTo } = {}) {
     const { strings, min, max, stringCount } = settings;
     const fragment = document.createDocumentFragment();
     const frets = Array.from({ length: max - min + 1 }, (_, offset) => min + offset);
-    const instrument = instrumentStrings(settings);
+    const instrument = instrumentStrings(settings).filter(string => !columns || columns.includes(string.id));
     vertical = orientation === 'vertical';
     if (!vertical) instrument.reverse();
     cells = new Map();
@@ -32,15 +33,19 @@ export function createFretboard(neck, scroll, hint, onPick) {
     paths = [];
     neck.classList.toggle('vertical', vertical);
     scroll.classList.toggle('vertical', vertical);
-    neck.setAttribute('aria-label', 'Manche ' + stringCount + ' cordes');
+    neck.classList.toggle('compact-neck', !!columns);
+    neck.setAttribute('aria-label', columns ? 'Diagramme relatif' : 'Manche ' + stringCount + ' cordes');
     neck.style.setProperty('--frets', frets.length);
-    neck.style.setProperty('--strings', stringCount);
-    fragment.append(element('span', 'Case', 'axis axis-name'));
+    neck.style.setProperty('--strings', instrument.length);
+    fragment.append(element('span', columns ? 'Fret' : 'Case', 'axis axis-name'));
 
     function fretLabel(fret) {
-      const label = element('span', fret, 'axis');
-      if (MARKERS.has(fret)) label.classList.add('marker');
-      if (fret === 12 || fret === 24) label.classList.add('double');
+      const delta = fret - relativeTo;
+      const text = relativeTo === undefined ? fret : delta === 0 ? 'f' : delta > 0 ? '+' + delta : '−' + Math.abs(delta);
+      const label = element('span', text, 'axis');
+      if (!columns && MARKERS.has(fret)) label.classList.add('marker');
+      if (!columns && (fret === 12 || fret === 24)) label.classList.add('double');
+      if (delta === 0) label.setAttribute('aria-label', 'Case de la Root');
       return label;
     }
     function stringHeading(string) {
@@ -94,7 +99,7 @@ export function createFretboard(neck, scroll, hint, onPick) {
     let first;
     let current;
     for (const { cell, button, marker, active } of cells.values()) {
-      const { enabled = false, mark = '', label = '', text, pressed } = describe(cell, active);
+      const { enabled = false, mark = '', label = '', text, pressed, location = positionLabel(cell) } = describe(cell, active);
       if (enabled) {
         first ??= button;
         if (button.tabIndex === 0) current = button;
@@ -104,7 +109,7 @@ export function createFretboard(neck, scroll, hint, onPick) {
       if (enabled && pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
       else button.removeAttribute('aria-pressed');
       button.dataset.mark = mark;
-      button.setAttribute('aria-label', positionLabel(cell) + (label ? ' · ' + label : ''));
+      button.setAttribute('aria-label', location + (label ? ' · ' + label : ''));
       marker.textContent = text ?? GLYPHS[mark] ?? '';
     }
     const tabStop = current ?? first;
@@ -112,10 +117,10 @@ export function createFretboard(neck, scroll, hint, onPick) {
   }
 
   function updateHint() {
-    const overflow = vertical ? scroll.scrollHeight > scroll.clientHeight : scroll.scrollWidth > scroll.clientWidth;
+    if (!hint) return;
+    const overflow = !vertical && scroll.scrollWidth > scroll.clientWidth;
     hint.hidden = !overflow;
-    hint.textContent = vertical ? ' · Défile vers le bas pour voir les autres cases' : ' · Fais défiler pour voir les autres cases';
-    scroll.setAttribute('aria-label', vertical ? 'Manche, défilement vertical' : 'Manche, défilement horizontal');
+    scroll.setAttribute('aria-label', vertical ? 'Manche vertical' : 'Manche horizontal');
     if (overflow) scroll.tabIndex = 0;
     else scroll.removeAttribute('tabindex');
   }
@@ -123,15 +128,11 @@ export function createFretboard(neck, scroll, hint, onPick) {
   function reveal(id) {
     anchor = id;
     const button = cells.get(id)?.button;
-    if (!button || !scroll.clientWidth) return;
+    if (vertical || !button || !scroll.clientWidth) return;
     const bounds = scroll.getBoundingClientRect();
     const target = button.getBoundingClientRect();
     const heading = neck.querySelector('.string-name').getBoundingClientRect();
-    if (vertical) {
-      if (target.top < bounds.top + heading.height || target.bottom > bounds.bottom) {
-        scroll.scrollTop += target.top - bounds.top - (scroll.clientHeight + heading.height - target.height) / 2;
-      }
-    } else if (target.left < bounds.left + heading.width || target.right > bounds.right) {
+    if (target.left < bounds.left + heading.width || target.right > bounds.right) {
       const labelWidth = heading.width;
       scroll.scrollLeft += target.left - bounds.left - (scroll.clientWidth + labelWidth - target.width) / 2;
     }
@@ -147,23 +148,40 @@ export function createFretboard(neck, scroll, hint, onPick) {
     if (!context) return;
     const origin = neck.getBoundingClientRect();
     context.scale(scale, scale);
-    context.strokeStyle = getComputedStyle(neck).getPropertyValue('--accent').trim();
-    context.lineWidth = 3;
+    const theme = getComputedStyle(neck);
+    context.strokeStyle = theme.getPropertyValue('--shape-outline').trim();
+    context.fillStyle = theme.getPropertyValue('--shape-fill').trim();
+    context.lineWidth = 1.8;
     context.lineJoin = 'round';
     context.lineCap = 'round';
     for (const path of paths) {
-      const points = path.map(id => cells.get(id)?.button).filter(Boolean).map(button => button.getBoundingClientRect());
+      const points = path.map(id => cells.get(id)?.button).filter(Boolean).map(button => {
+        const rect = button.getBoundingClientRect();
+        return { x: rect.left - origin.left + rect.width / 2, y: rect.top - origin.top + rect.height / 2 };
+      });
       if (points.length < 2) continue;
+      const [a, b, ...rest] = points;
+      const polygon = outline && rest.some(c => Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) > .1);
+      if (polygon) {
+        const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+        const y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+        points.sort((p, q) => Math.atan2(p.y - y, p.x - x) - Math.atan2(q.y - y, q.x - x));
+      }
       context.beginPath();
       for (const [index, point] of points.entries()) {
-        context[index ? 'lineTo' : 'moveTo'](point.left - origin.left + point.width / 2, point.top - origin.top + point.height / 2);
+        context[index ? 'lineTo' : 'moveTo'](point.x, point.y);
+      }
+      if (polygon) {
+        context.closePath();
+        context.fill();
       }
       context.stroke();
     }
   }
 
-  function setPaths(next) {
+  function setPaths(next, closed = false) {
     paths = next;
+    outline = closed;
     drawPaths();
   }
 
@@ -194,5 +212,5 @@ export function createFretboard(neck, scroll, hint, onPick) {
     reveal(target.cell.id);
   });
 
-  return { build, paint, reveal, setPaths };
+  return { build, paint, reveal, setPaths, destroy: () => observer.disconnect() };
 }

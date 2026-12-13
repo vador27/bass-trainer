@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#141718">
+  <meta name="theme-color" content="#121212">
   <meta name="description" content="Travaille les notes du manche sur une basse à quatre ou cinq cordes.">
   <title>Bass Trainer</title>
   <link rel="icon" href="./assets/icons/icon-192.png">
@@ -60,7 +60,6 @@
         </form>
       </details>
       </details>
-      <button type="button" id="orientation-toggle" class="secondary" aria-label="Orientation verticale des manches" aria-pressed="false">Vertical</button>
     </div>
 
     <div id="entrainement" class="workspace">
@@ -113,59 +112,46 @@
       <div class="practice-header">
         <h2 id="practice-title" tabindex="-1">Scales &amp; Shapes</h2>
         <div class="segmented practice-modes" role="group" aria-label="Visualiseur">
-          <button type="button" data-practice="scales" aria-pressed="true">Scale Explorer</button>
-          <button type="button" data-practice="intervals" aria-pressed="false">Intervals</button>
-          <button type="button" data-practice="boxes" aria-pressed="false">Box Patterns</button>
-          <button type="button" data-practice="arpeggios" aria-pressed="false">Arpeggios</button>
+          <button type="button" data-practice="scales" aria-pressed="true">Scales</button>
+          <button type="button" data-practice="shapes" aria-pressed="false">Shapes</button>
         </div>
       </div>
 
-      <div class="practice-controls">
-        <label class="instrument-field" id="practice-root-field">Root
-          <select id="practice-root"></select>
-        </label>
-        <label class="instrument-field" id="practice-scale-field">Scale
-          <select id="practice-scale"></select>
-        </label>
-        <label class="instrument-field" id="practice-interval-field" hidden>Interval
-          <select id="practice-interval"></select>
-        </label>
-        <label class="instrument-field" id="practice-placement-field" hidden>Cordes à afficher
-          <select id="practice-placement">
-            <option value="any">Toute corde active</option>
-            <option value="same">Même corde</option>
-            <option value="different">Autre corde</option>
-          </select>
-        </label>
-        <label class="instrument-field" id="practice-triad-field" hidden>Triad
-          <select id="practice-triad"></select>
-        </label>
-        <label class="instrument-field" id="practice-box-field" hidden>Position
-          <select id="practice-box"></select>
-        </label>
-        <label class="accent-toggle" id="practice-box-full-field" hidden>
-          <input type="checkbox" id="practice-box-full"> Afficher toute la zone
-        </label>
-        <label class="instrument-field" id="practice-origin-field" hidden>Position de la Root
-          <select id="practice-origin"></select>
-        </label>
-        <label class="instrument-field" id="practice-label-field">Repères
-          <select id="practice-label">
-            <option value="note">Notes</option>
-            <option value="degree">Scale Degrees</option>
-          </select>
-        </label>
+      <div id="practice-scales">
+        <div class="practice-controls">
+          <label class="instrument-field">Root
+            <select id="practice-root"></select>
+          </label>
+          <label class="instrument-field">Scale
+            <select id="practice-scale"></select>
+          </label>
+          <label class="instrument-field">Repères
+            <select id="practice-label">
+              <option value="note">Notes</option>
+              <option value="degree">Scale Degrees</option>
+            </select>
+          </label>
+        </div>
+        <div class="practice-question">
+          <h3 id="practice-prompt"></h3>
+          <p class="muted">La Root est en surbrillance.</p>
+          <ul class="tone-list" id="practice-tones" aria-label="Notes et degrés"></ul>
+        </div>
+        <div class="neck-scroll" id="practice-scroll" role="region" aria-label="Manche">
+          <div id="practice-neck" class="neck" role="group" aria-label="Manche"></div>
+        </div>
+        <p class="neck-hint muted">0 = corde à vide<span id="practice-scroll-hint" hidden></span></p>
       </div>
 
-      <div class="practice-question">
-        <h3 id="practice-prompt" tabindex="-1"></h3>
-        <p class="muted" id="practice-instructions"></p>
-        <ul class="tone-list" id="practice-tones" aria-label="Notes et degrés"></ul>
+      <div id="practice-shapes" hidden>
+        <div class="shape-toolbar">
+          <label class="instrument-field">Catégorie
+            <select id="practice-category"></select>
+          </label>
+          <p class="muted">Pose la Root sur la case <strong>f</strong>, puis décale la forme entière sur les mêmes cordes. <strong>+2</strong> signifie deux cases plus loin.</p>
+        </div>
+        <div class="shape-library" id="practice-library"></div>
       </div>
-      <div class="neck-scroll" id="practice-scroll" role="region" aria-label="Manche, défilement horizontal">
-        <div id="practice-neck" class="neck" role="group" aria-label="Manche"></div>
-      </div>
-      <p class="neck-hint muted">0 = corde à vide<span id="practice-scroll-hint" hidden> · Fais défiler pour voir les autres cases</span></p>
     </section>
 
     <section id="theorie" class="theory" aria-labelledby="theory-title" hidden>
@@ -230,15 +216,31 @@
         <label class="accent-toggle"><input type="checkbox" id="rhythm-count-in"> Décompte de 4 temps</label>
       </div>
       <p id="rhythm-level-info" class="muted"></p>
-      <div id="rhythm-score" class="rhythm-score" aria-label="Rythme en 4/4"></div>
-      <div class="actions">
+      <div class="rhythm-actions">
         <button type="button" id="rhythm-play" class="primary">Écouter</button>
+        <div class="bar-stepper" role="group" aria-label="Nombre de mesures">
+          <button type="button" id="rhythm-remove-bar" class="secondary" aria-label="Retirer la dernière mesure">−</button>
+          <output id="rhythm-bars" aria-live="polite">2 mesures</output>
+          <button type="button" id="rhythm-add-bar" class="secondary" aria-label="Ajouter une mesure">+</button>
+        </div>
       </div>
       <p id="rhythm-status" class="muted" role="status"></p>
+      <div id="rhythm-score" class="rhythm-score" aria-label="Rythme en 4/4"></div>
     </section>
 
     <section id="tempo" class="panel metronome" aria-labelledby="tempo-title" hidden>
       <h2 id="tempo-title" tabindex="-1">Métronome</h2>
+      <div class="pendulum" aria-hidden="true">
+        <span class="pendulum-scale"></span>
+        <div class="pendulum-ticks">
+          <i style="--tick-angle: -52deg"></i><i style="--tick-angle: -39deg"></i><i style="--tick-angle: -26deg"></i>
+          <i style="--tick-angle: -13deg"></i><i style="--tick-angle: 0deg"></i><i style="--tick-angle: 13deg"></i>
+          <i style="--tick-angle: 26deg"></i><i style="--tick-angle: 39deg"></i><i style="--tick-angle: 52deg"></i>
+        </div>
+        <span class="pendulum-arm" id="tempo-pendulum"><span class="pendulum-weight"></span><span class="pendulum-rail"></span></span>
+        <span class="pendulum-pivot"></span>
+        <span class="pendulum-base"></span>
+      </div>
       <div class="tempo-value">
         <button type="button" class="secondary" id="tempo-down" aria-label="Diminuer d’un BPM">−</button>
         <label for="tempo-bpm"><input id="tempo-bpm" type="number" min="30" max="300" step="1" inputmode="numeric" value="90"> BPM</label>
@@ -256,6 +258,13 @@
             <option value="2">2</option><option value="3">3</option>
             <option value="4" selected>4</option><option value="5">5</option>
             <option value="6">6</option><option value="7">7</option>
+          </select>
+        </label>
+        <label class="instrument-field">Amplitude du pendule
+          <select id="tempo-swing">
+            <option value="auto">Automatique</option>
+            <option value="wide">Large</option>
+            <option value="narrow">Réduite</option>
           </select>
         </label>
         <label class="accent-toggle"><input type="checkbox" id="tempo-accent" checked> Accent sur le premier temps</label>

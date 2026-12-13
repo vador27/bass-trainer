@@ -1,190 +1,86 @@
 import { createFretboard, element } from './fretboard.js';
-import { positions, positionLabel, scopeKey } from './trainer.js';
-import {
-  INTERVALS, ROOTS, SCALES, TRIADS, arpeggioTones, ascendingGroups, boxWindows, degreeName,
-  fretPath, intervalTargets, materialFor, rootPositions,
-} from './music.js';
+import { instrumentStrings, MAX_FRET } from './trainer.js';
+import { materialFor, representativeShape, ROOTS, SCALES, SHAPE_CATEGORIES } from './music.js';
 
 const byId = id => document.getElementById('practice-' + id);
-const MODES = ['scales', 'intervals', 'boxes', 'arpeggios'];
 
 function fill(select, entries, preferred) {
   select.replaceChildren(...entries.map(([id, label]) => new Option(label, id)));
-  if (entries.some(([id]) => String(id) === String(preferred))) select.value = preferred;
-  select.disabled = entries.length === 0;
+  if (preferred !== undefined) select.value = preferred;
 }
 
 export function setupPractice(onModeChange) {
   const root = byId('root');
   const scale = byId('scale');
-  const interval = byId('interval');
-  const placement = byId('placement');
-  const triad = byId('triad');
-  const box = byId('box');
-  const fullBox = byId('box-full');
-  const origin = byId('origin');
   const label = byId('label');
-  const prompt = byId('prompt');
-  const instructions = byId('instructions');
-  const tones = byId('tones');
+  const category = byId('category');
+  const library = byId('library');
   const buttons = document.querySelectorAll('[data-practice]');
-  const board = createFretboard(byId('neck'), byId('scroll'), byId('scroll-hint'), () => {});
+  const board = createFretboard(byId('neck'), byId('scroll'), byId('scroll-hint'));
+  const diagrams = [];
   let settings;
   let orientation = 'horizontal';
   let mode = 'scales';
-  let cells = [];
-  let boxes = [];
-  let roots = [];
-  let material = [];
-  let visibleTones = new Map();
+  let currentCategory = SHAPE_CATEGORIES[0].id;
 
   fill(root, ROOTS.map((name, pitch) => [pitch, name]), 4);
   fill(scale, Object.entries(SCALES).map(([id, entry]) => [id, entry.name]));
-  fill(interval, Object.entries(INTERVALS).map(([step, entry]) => [step, entry.name]), 7);
-  fill(triad, Object.entries(TRIADS).map(([id, entry]) => [id, entry.name]), 'minor');
+  fill(category, SHAPE_CATEGORIES.map(group => [group.id, group.name]));
 
   for (const button of buttons) button.addEventListener('click', () => onModeChange(button.dataset.practice));
-  for (const control of [root, scale, triad]) control.addEventListener('change', refresh);
-  for (const control of [interval, placement, box, origin]) control.addEventListener('change', render);
-  fullBox.addEventListener('change', render);
-  label.addEventListener('change', paint);
+  for (const control of [root, scale, label]) control.addEventListener('change', paintScales);
+  category.addEventListener('change', () => onModeChange(category.value));
 
   function setSettings(updated) {
-    const scoped = { ...updated, mode: 'mixed' };
-    if (settings && scopeKey(settings) === scopeKey(scoped)) return;
-    settings = scoped;
-    cells = positions(settings);
+    if (settings?.stringCount === updated.stringCount && settings.tuning === updated.tuning) return;
+    settings = { ...updated, min: 0, max: MAX_FRET, strings: instrumentStrings(updated).map(string => string.id) };
     refresh();
   }
 
   function setMode(updated) {
-    if (!MODES.includes(updated) || mode === updated) return;
-    mode = updated;
+    const group = SHAPE_CATEGORIES.find(entry => entry.id === updated);
+    const target = group || updated === 'shapes' ? 'shapes' : updated === 'scales' ? 'scales' : mode;
+    if (target === mode && (!group || currentCategory === group.id)) return;
+    if (group) {
+      currentCategory = group.id;
+      category.value = currentCategory;
+    }
+    mode = target;
     refresh();
   }
 
   function setOrientation(updated) {
     if (orientation === updated) return;
     orientation = updated;
-    if (settings) render();
+    refresh();
   }
 
   function refresh() {
-    if (!settings) return;
-    const isScale = mode === 'scales' || mode === 'boxes';
+    const showingShapes = mode === 'shapes';
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.practice === mode));
-    for (const [field, show] of [
-      ['scale', isScale], ['interval', mode === 'intervals'], ['placement', mode === 'intervals'],
-      ['triad', mode === 'arpeggios'], ['box', mode === 'boxes'], ['box-full', mode === 'boxes'], ['origin', !isScale],
-    ]) byId(field + '-field').hidden = !show;
-
-    const pitchClass = Number(root.value);
-    material = materialFor(pitchClass, mode === 'arpeggios' ? TRIADS[triad.value] : SCALES[scale.value]);
-    if (mode === 'boxes') {
-      boxes = boxWindows(cells, material, settings.min, settings.max);
-      const best = boxes.reduce((prior, entry) => !prior || entry.coverage > prior.coverage ? entry : prior, undefined);
-      const selected = boxes.find(entry => entry.id === box.value) ?? best;
-      fill(box, boxes.map(entry => [entry.id, 'Cases ' + entry.start + '–' + entry.end
-        + ' · ' + entry.coverage + '/' + material.length]), selected?.id);
-    }
-    if (!isScale) {
-      roots = rootPositions(cells, pitchClass);
-      fill(origin, roots.map(cell => [cell.id, 'Corde ' + cell.number + ' · case ' + cell.fret]), origin.value);
-    }
-    render();
-  }
-
-  function render() {
-    const rootName = ROOTS[Number(root.value)];
-    const selectedBox = mode === 'boxes' ? boxes.find(entry => entry.id === box.value) : undefined;
-    const start = mode === 'intervals' || mode === 'arpeggios' ? roots.find(cell => cell.id === origin.value) : undefined;
-    const range = selectedBox && !fullBox.checked ? { min: selectedBox.start, max: selectedBox.end } : {};
-    const marks = new Map();
-    let paths = [];
-    let reference = material;
-    let anchor;
-    board.build({ ...settings, ...range }, orientation);
-
-    if (mode === 'scales' || mode === 'boxes') {
-      prompt.textContent = rootName + ' ' + SCALES[scale.value].name;
-      if (mode === 'boxes' && !selectedBox) {
-        instructions.textContent = 'Aucun Box Pattern dans cette zone. Active au moins deux cordes, élargis la zone ou change la Root.';
-      } else {
-        const names = new Map(material.map(tone => [tone.note, tone]));
-        for (const cell of cells) {
-          if (selectedBox && (cell.fret < selectedBox.start || cell.fret > selectedBox.end)) continue;
-          if (names.has(cell.note)) marks.set(cell.id, names.get(cell.note));
-        }
-        if (selectedBox) paths = [fretPath(ascendingGroups(cells.filter(cell => marks.has(cell.id))))];
-        anchor = selectedBox?.origin ?? rootPositions(cells, Number(root.value))[0];
-        instructions.textContent = selectedBox
-          ? selectedBox.coverage + '/' + material.length + ' notes de la Scale dans cette position. Le tracé va du grave à l’aigu.'
-          : marks.size ? 'La Root est en surbrillance. Les autres repères indiquent les notes de la Scale.'
-            : 'Aucune note de cette Scale dans la zone. Élargis les cases ou active d’autres cordes.';
-      }
-    } else if (mode === 'intervals') {
-      const step = Number(interval.value);
-      const spec = INTERVALS[step];
-      const pitch = Number(root.value);
-      const from = { name: rootName, degree: '1', step: 0 };
-      const to = { name: degreeName(pitch, (pitch + step) % 12, spec.degree), degree: spec.degree, step };
-      reference = [from, to];
-      prompt.textContent = rootName + ' · ' + spec.name;
-      if (!start) {
-        instructions.textContent = 'La Root est hors de la zone de travail. Change la Root ou élargis la zone.';
-      } else {
-        marks.set(start.id, from);
-        const targets = intervalTargets(cells, start, step, placement.value);
-        for (const cell of targets) marks.set(cell.id, to);
-        paths = targets.map(cell => [start.id, cell.id]);
-        instructions.textContent = rootName + ' → ' + to.name + ' · +' + step + ' demi-tons depuis la '
-          + positionLabel(start) + '. ' + (targets.length
-            ? targets.length + (targets.length === 1 ? ' position dans la zone.' : ' positions dans la zone.')
-            : 'Aucune position dans la zone avec les réglages actuels.');
-      }
-      anchor = start;
+    byId('scales').hidden = showingShapes;
+    byId('shapes').hidden = !showingShapes;
+    if (!settings) return;
+    if (showingShapes) {
+      renderLibrary();
     } else {
-      prompt.textContent = rootName + ' · ' + TRIADS[triad.value].name;
-      if (!start) {
-        instructions.textContent = 'La Root est hors de la zone de travail. Change la Root ou élargis la zone.';
-      } else {
-        const sequence = arpeggioTones(cells, start, material);
-        for (const tone of sequence) for (const cell of tone.positions) marks.set(cell.id, tone);
-        paths = [fretPath(sequence.map(tone => tone.positions))];
-        const missing = sequence.filter(tone => !tone.positions.length).map(tone => tone.name);
-        instructions.textContent = 'Ordre ascendant · ' + material.map(tone => tone.name).join(' → ') + '.'
-          + (missing.length ? ' Hors de la zone : ' + missing.join(', ') + '.' : ' Le tracé montre un trajet. Les autres repères sont des positions équivalentes.');
-      }
-      anchor = start;
+      for (const diagram of diagrams.splice(0)) diagram.destroy();
+      library.replaceChildren();
+      board.build(settings, orientation);
+      paintScales();
     }
-
-    tones.replaceChildren(...reference.map(tone => {
-      const text = tone.degree + ' · ' + tone.name;
-      const item = element('li', text, tone.degree === '1' ? 'tone-root' : '');
-      if (mode !== 'intervals' && mode !== 'arpeggios') return item;
-      const spots = cells.filter(cell => marks.get(cell.id)?.degree === tone.degree).sort((a, b) => a.fret - b.fret);
-      if (!spots.length) return item;
-      const jump = element('button', text, 'tone-jump');
-      jump.type = 'button';
-      let cursor = 0;
-      jump.setAttribute('aria-label', 'Repérer ' + tone.name + ' sur le manche');
-      jump.addEventListener('click', () => {
-        board.reveal(spots[cursor].id);
-        cursor = (cursor + 1) % spots.length;
-      });
-      item.replaceChildren(jump);
-      item.classList.add('tone-link');
-      return item;
-    }));
-    visibleTones = marks;
-    paint();
-    board.setPaths(paths.filter(path => path.length > 1));
-    if (anchor) board.reveal(anchor.id);
   }
 
-  function paint() {
+  function paintScales() {
+    const pitch = Number(root.value);
+    const pattern = SCALES[scale.value];
+    const material = materialFor(pitch, pattern);
+    byId('prompt').textContent = ROOTS[pitch] + ' ' + pattern.name;
+    byId('tones').replaceChildren(...material.map(tone =>
+      element('li', tone.degree + ' · ' + tone.name, tone.degree === '1' ? 'tone-root' : '')));
+    const tones = new Map(material.map(tone => [tone.note, tone]));
     board.paint(cell => {
-      const tone = visibleTones.get(cell.id);
+      const tone = tones.get(cell.note);
       if (!tone) return {};
       return {
         mark: tone.degree === '1' ? 'root' : 'tone',
@@ -192,6 +88,52 @@ export function setupPractice(onModeChange) {
         label: (tone.degree === '1' ? 'Root ' : '') + tone.name + ' · ' + tone.degree,
       };
     });
+  }
+
+  function renderLibrary() {
+    for (const diagram of diagrams.splice(0)) diagram.destroy();
+    const group = SHAPE_CATEGORIES.find(entry => entry.id === category.value);
+    const strings = instrumentStrings(settings);
+    const cards = group.shapes.map((shape, index) => {
+      const card = element('article', '', 'shape-card');
+      const heading = element('h3', shape.name);
+      heading.id = 'shape-title-' + index;
+      card.setAttribute('aria-labelledby', heading.id);
+      card.append(heading, element('p', shape.degrees.join(' · '), 'shape-degrees'));
+      const layout = representativeShape(strings, shape, MAX_FRET);
+      if (!layout) {
+        card.append(element('p', 'Aucun doigté compact pour cet accordage.', 'muted'));
+        return card;
+      }
+
+      const scroll = element('div', '', 'shape-board neck-scroll');
+      const neck = element('div', '', 'neck');
+      scroll.append(neck);
+      card.append(scroll, element('p', 'Root sur la corde ' + layout.cells[0].number + ' · cases '
+        + layout.rootMin + '–' + layout.rootMax, 'shape-range muted'));
+      const diagram = createFretboard(neck, scroll);
+      diagrams.push(diagram);
+      diagram.build({ ...settings, min: layout.min, max: layout.max }, orientation, {
+        columns: layout.strings, relativeTo: layout.anchor,
+      });
+
+      const ids = layout.cells.map(cell => cell.id + cell.fret);
+      const degrees = new Map(ids.map((id, offset) => [id, shape.degrees[offset]]));
+      diagram.paint(cell => {
+        const degree = degrees.get(cell.id);
+        const delta = cell.fret - layout.anchor;
+        const relative = delta === 0 ? 'f' : delta > 0 ? 'f + ' + delta : 'f − ' + Math.abs(delta);
+        return {
+          mark: degree === '1' ? 'root' : degree ? 'tone' : '',
+          text: degree ?? '',
+          label: degree === '1' ? 'Root' : degree ?? '',
+          location: 'corde ' + cell.number + ', case ' + relative,
+        };
+      });
+      diagram.setPaths([ids], true);
+      return card;
+    });
+    library.replaceChildren(...cards);
   }
 
   return { setSettings, setMode, setOrientation };

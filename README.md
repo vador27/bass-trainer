@@ -10,15 +10,13 @@ Application web installable pour travailler le manche d’une basse à quatre ou
 | Drop D | D–A–D–G | B–D–A–D–G |
 | E♭ Standard | E♭–A♭–D♭–G♭ | B♭–E♭–A♭–D♭–G♭ |
 
-L’onglet **Visualizers** réunit **Scale Explorer**, **Intervals**, **Box Patterns** et **Arpeggios**. Il partage l’instrument, l’accordage et la zone de travail avec l’entraîneur de notes. Les visualiseurs affichent immédiatement les positions et les **Scale Degrees**.
+Dans **Visuels**, **Scales** affiche les notes ou les **Scale Degrees** de onze gammes sur toutes les cordes et les cases 0 à 24. La sélection inclut **Major Blues**, **Minor Blues** et **Mixolydian**. **Shapes** présente des diagrammes individuels calculés pour l’accordage choisi, classés en **Intervals**, **Triads**, **Arpeggios** et **Box Patterns**. La case **f** indique la **Root**. Les autres cases sont relatives à **f** et se déplacent avec elle sur les mêmes cordes.
 
-Les **Box Patterns** affichent la part de la **Scale** jouable dans la position choisie. Les **Intervals** et les **Arpeggios** utilisent la hauteur réelle, octave comprise. **Théorie** propose des exemples reliés aux visualiseurs et des cartes mémo qui remettent en circulation les réponses à revoir.
+Sur écran étroit, les manches s’affichent à la verticale dans le défilement de la page. Sur écran large, ils passent à l’horizontale. Les zones de travail s’appliquent uniquement à l’entraînement de reconnaissance des notes. **Théorie** propose des exemples reliés aux visualiseurs et des cartes mémo qui remettent en circulation les réponses à revoir.
 
-Les lignes du manche montrent un trajet ascendant pour le **Box Pattern** ou l’**Arpeggio** affiché, et relient la **Root** aux positions d’un **Interval**. Dans **Box Patterns**, **Afficher toute la zone** replace le tracé dans la zone de travail. **Vertical** change l’orientation de tous les manches du site.
+Dans **Rythme**, lis de une à huit mesures en 4/4 sur une portée à une ligne. Les boutons **+** et **−** changent le nombre de mesures en conservant celles qui restent. **Nouveau rythme** régénère toutes les mesures selon le niveau choisi. **Écouter** joue les notes en clics, avec un décompte facultatif. Les contours de notation proviennent de Bravura 1.392, sous [licence SIL Open Font License](docs/assets/licenses/notation-ofl.txt).
 
-Dans **Rythme**, lis deux mesures en 4/4 sur une portée à une ligne. **Nouveau rythme** génère deux nouvelles mesures selon le niveau choisi. **Écouter** joue un clic pour chaque symbole sonore et laisse les silences muets. Un décompte de quatre temps est disponible.
-
-Dans **Tempo**, règle les BPM au clavier ou avec **Tap Tempo**, puis démarre le métronome. Le tempo et la mesure sont mémorisés. Le son continue pendant la navigation entre les sections de l’application et s’arrête si elle passe en arrière-plan.
+Dans **Tempo**, règle les BPM au clavier ou avec **Tap Tempo**, puis démarre le métronome. Le pendule suit la même horloge que les clics, avec une amplitude normale de 52° de chaque côté. Le réglage automatique respecte la préférence de mouvement de l’appareil. Le tempo, la mesure et l’amplitude sont mémorisés. Le son continue pendant la navigation entre les sections de l’application et s’arrête si elle passe en arrière-plan.
 
 ## Développement local
 

@@ -1,8 +1,11 @@
 import { clampBpm, scheduleClick } from './metronome.js';
+import { RHYTHM_GLYPHS } from './notation-glyphs.js';
 
 // Sixteen units per 4/4 bar. Negative values mark rests.
 const BEAT = 4;
 const BAR = 4 * BEAT;
+const DEFAULT_MEASURES = 2;
+export const MAX_MEASURES = 8;
 const COMMON = [[4], [4], [-4], [8]];
 const EIGHTHS = [[2, 2], [-2, 2], [2, -2]];
 const SIXTEENTHS = [[1, 1, 2], [2, 1, 1], [1, 1, 1, 1], [-1, 1, 2], [3, 1], [1, 3]];
@@ -16,10 +19,11 @@ const NAMES = {
   3: ['Dotted Eighth Note', 'Dotted Eighth Rest'], 4: ['Quarter Note', 'Quarter Rest'], 8: ['Half Note', 'Half Rest'],
 };
 
-export function generateRhythm(level, random = Math.random) {
+export function generateRhythm(level, random = Math.random, count = DEFAULT_MEASURES) {
+  if (!Number.isInteger(count) || count < 1 || count > MAX_MEASURES) throw new RangeError('Nombre de mesures invalide');
   const { options, required } = LEVELS[level];
   const choose = list => list[Math.floor(random() * list.length)];
-  return Array.from({ length: 2 }, () => {
+  return Array.from({ length: count }, () => {
     const measure = [];
     const marker = Math.floor(random() * 4) * BEAT;
     for (let start = 0; start < BAR;) {
@@ -45,49 +49,27 @@ export function rhythmTimeline(measures, bpm, countIn = false) {
   return { events, lead, beat, duration: lead + 4 * beat * measures.length };
 }
 
-function drawRest(ctx, x, y, ticks) {
-  ctx.beginPath();
-  if (ticks === 4) {
-    ctx.moveTo(x + 2, y - 16);
-    ctx.lineTo(x - 4, y - 7);
-    ctx.lineTo(x + 4, y + 2);
-    ctx.lineTo(x - 3, y + 9);
-    ctx.quadraticCurveTo(x + 4, y + 7, x + 2, y + 15);
-    ctx.stroke();
-    return;
-  }
-  ctx.moveTo(x + 5, y - 12);
-  ctx.quadraticCurveTo(x, y + 2, x - 3, y + 12);
-  ctx.moveTo(x + 4, y - 8);
-  ctx.quadraticCurveTo(x, y - 3, x - 5, y - 8);
-  if (ticks === 1) {
-    ctx.moveTo(x + 2, y - 1);
-    ctx.quadraticCurveTo(x - 2, y + 3, x - 7, y + 1);
-  }
-  ctx.stroke();
-  for (const [dx, dy] of ticks === 1 ? [[-5, -9], [-7, 0]] : [[-5, -9]]) {
-    ctx.beginPath();
-    ctx.arc(x + dx, y + dy, 2.4, 0, 2 * Math.PI);
-    ctx.fill();
-  }
+const parsedGlyphs = new Map();
+const restNames = { 1: 'sixteenthRest', 2: 'eighthRest', 4: 'quarterRest' };
+
+function stamp(ctx, glyph, x, y, size = .04, centered = true) {
+  const [advance, outline] = RHYTHM_GLYPHS[glyph];
+  if (!parsedGlyphs.has(glyph)) parsedGlyphs.set(glyph, new Path2D(outline));
+  ctx.save();
+  ctx.translate(x - (centered ? advance * size / 2 : 0), y);
+  ctx.scale(size, -size);
+  ctx.fill(parsedGlyphs.get(glyph));
+  ctx.restore();
 }
 
 function drawNote(ctx, x, y, ticks, beamed) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, 5.7, 3.9, -.25, 0, Math.PI * 2);
-  if (ticks === 8) ctx.stroke();
-  else ctx.fill();
+  stamp(ctx, ticks === 8 ? 'halfHead' : 'blackHead', x, y);
   const top = y - 30;
   ctx.beginPath();
   ctx.moveTo(x + 5, y - 1);
   ctx.lineTo(x + 5, top);
-  const flags = beamed ? 0 : ticks === 1 ? 2 : ticks < 4 ? 1 : 0;
-  for (let flag = 0; flag < flags; flag += 1) {
-    const at = top + flag * 7;
-    ctx.moveTo(x + 5, at);
-    ctx.bezierCurveTo(x + 9, at + 7, x + 15, at + 8, x + 11, at + 16);
-  }
   ctx.stroke();
+  if (!beamed && ticks < BEAT) stamp(ctx, ticks === 1 ? 'sixteenthFlag' : 'eighthFlag', x + 4.4, top, .028, false);
   if (ticks === 3) {
     ctx.beginPath();
     ctx.arc(x + 10, y + 1, 1.8, 0, 2 * Math.PI);
@@ -139,7 +121,7 @@ function paintMeasure(canvas, events, selected, final, first) {
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.clearRect(0, 0, 320, 84);
   ctx.lineWidth = 1.25;
-  ctx.strokeStyle = color('--outline');
+  ctx.strokeStyle = color('--wire');
   ctx.beginPath();
   ctx.moveTo(14, 50);
   ctx.lineTo(307, 50);
@@ -151,10 +133,9 @@ function paintMeasure(canvas, events, selected, final, first) {
   }
   ctx.stroke();
   if (first) {
-    ctx.font = 'bold 15px Georgia, serif';
     ctx.fillStyle = color('--ink');
-    ctx.fillText('4', 18, 43);
-    ctx.fillText('4', 18, 66);
+    stamp(ctx, 'meterFour', 23, 47, .027);
+    stamp(ctx, 'meterFour', 23, 65, .027);
   }
   ctx.lineWidth = 1.7;
   ctx.lineCap = 'round';
@@ -170,7 +151,7 @@ function paintMeasure(canvas, events, selected, final, first) {
       ctx.arc(x, 70, 2.4, 0, 2 * Math.PI);
       ctx.fill();
     }
-    if (event.rest) drawRest(ctx, x, 50, event.ticks);
+    if (event.rest) stamp(ctx, restNames[event.ticks], x, 49, .043);
     else drawNote(ctx, x, 50, event.ticks, beamed.has(index));
   }
   ctx.strokeStyle = color('--ink');
@@ -185,6 +166,8 @@ export function setupRhythm(onStart) {
   const score = get('score');
   const play = get('play');
   const status = get('status');
+  const addBar = get('add-bar');
+  const removeBar = get('remove-bar');
   const timers = new Set();
   const sounds = new Set();
   let measures = [];
@@ -192,31 +175,52 @@ export function setupRhythm(onStart) {
   let audio;
   let running = false;
   let generation = 0;
+  let lastBar = -1;
 
   function render(activeBar = -1, activeEvent = -1) {
-    for (const [bar, canvas] of canvases.entries()) {
-      paintMeasure(canvas, measures[bar], bar === activeBar ? activeEvent : -1, bar === measures.length - 1, bar === 0);
+    const paint = (bar, event = -1) => {
+      paintMeasure(canvases[bar], measures[bar], event, bar === measures.length - 1, bar === 0);
+    };
+    if (activeBar === -1) {
+      canvases.forEach((_, bar) => paint(bar));
+    } else {
+      if (lastBar >= 0 && lastBar !== activeBar) paint(lastBar);
+      paint(activeBar, activeEvent);
     }
+    lastBar = activeBar;
   }
 
   function newRhythm() {
     stop();
     const previous = JSON.stringify(measures);
+    const count = measures.length || DEFAULT_MEASURES;
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      measures = generateRhythm(level.value);
+      measures = generateRhythm(level.value, Math.random, count);
       if (JSON.stringify(measures) !== previous) break;
     }
+    renderScore();
+  }
+
+  function renderScore() {
     get('level-info').textContent = LEVELS[level.value].description;
-    canvases = measures.map((events, index) => {
+    const bars = measures.map((events, index) => {
+      const bar = document.createElement('figure');
+      const caption = document.createElement('figcaption');
+      caption.textContent = 'Mesure ' + (index + 1);
       const canvas = document.createElement('canvas');
       canvas.width = 640;
       canvas.height = 168;
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Mesure ' + (index + 1) + ' : '
         + events.map(event => NAMES[event.ticks][Number(event.rest)]).join(', '));
-      return canvas;
+      bar.append(caption, canvas);
+      return { bar, canvas };
     });
-    score.replaceChildren(...canvases);
+    canvases = bars.map(entry => entry.canvas);
+    score.replaceChildren(...bars.map(entry => entry.bar));
+    get('bars').textContent = measures.length + (measures.length === 1 ? ' mesure' : ' mesures');
+    addBar.disabled = measures.length >= MAX_MEASURES;
+    removeBar.disabled = measures.length <= 1;
     status.textContent = '';
     render();
   }
@@ -283,6 +287,18 @@ export function setupRhythm(onStart) {
     }
   });
   get('new').addEventListener('click', newRhythm);
+  addBar.addEventListener('click', () => {
+    if (measures.length >= MAX_MEASURES) return;
+    stop();
+    measures.push(...generateRhythm(level.value, Math.random, 1));
+    renderScore();
+  });
+  removeBar.addEventListener('click', () => {
+    if (measures.length <= 1) return;
+    stop();
+    measures.pop();
+    renderScore();
+  });
   level.addEventListener('change', newRhythm);
   input.addEventListener('change', () => {
     stop();

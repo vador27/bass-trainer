@@ -1,4 +1,4 @@
-# Bass Trainer 0.8.1
+# Bass Trainer 1.0.0
 
 Studio de pratique pour basse quatre ou cinq cordes. L’interface et les explications sont en français, avec les notes et le vocabulaire musical en anglais.
 

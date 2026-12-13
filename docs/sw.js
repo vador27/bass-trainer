@@ -1,6 +1,6 @@
 const base = new URL('./', self.location.href);
 const cachePrefix = 'angle-mort/' + base.pathname + '/';
-const version = cachePrefix + '20';
+const version = cachePrefix + '21';
 const assets = [
   './index.html', './assets/styles/app.css', './js/app.js', './js/trainer.js',
   './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js', './js/shell.js',

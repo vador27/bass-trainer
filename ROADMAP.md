@@ -1,4 +1,8 @@
-# Bass Trainer 0.8.1
+# Bass Trainer 1.0.0
+
+Version stable du studio de pratique. Même contenu musical que la 0.8.1, cache 21. La refonte graphique reste indépendante de cette version.
+
+## Historique 0.8.1
 
 Retrait de Backing Tracks, simplification de Music Finder, correction et annulation des tests auditifs. L’encyclopédie démarre repliée et propose cinq fiches d’écriture pop-punk avec grilles et exemples audio. Cache 20.
 

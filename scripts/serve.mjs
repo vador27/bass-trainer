@@ -13,6 +13,7 @@ const files = new Set([
   'sw.js', 'manifest.webmanifest', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'assets/icons/apple-touch-icon.png', 'assets/licenses/notation-ofl.txt',
   'js/audio.js', 'js/timeline.js',
+  'js/catalogue.js', 'js/learning.js', 'js/player.js', 'js/theory.js',
 ]);
 const port = Number(process.env.ANGLE_MORT_PORT ?? 4173);
 const mount = process.env.ANGLE_MORT_MOUNT ?? '/';

@@ -8,6 +8,7 @@ import { setupMetronome } from './metronome.js';
 import { setupFlashcards } from './flashcards.js';
 import { setupRhythm } from './rhythm.js';
 import { resolveRoute, setupShell } from './shell.js';
+import { setupTheory } from './theory.js';
 
 const STORAGE_KEY = 'angle-mort.bass-trainer.v1';
 const byId = id => document.getElementById(id);
@@ -40,6 +41,7 @@ let item;
 let result;
 let selected = new Set();
 let previousId;
+const theory = setupTheory(() => state.settings, orientation);
 
 function load() {
   try {
@@ -322,7 +324,7 @@ function renderView(moveFocus = false) {
   const route = resolveRoute(location.hash);
   const { page: current, detail: [mode] } = route;
   const titles = {
-    accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title',
+    accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title', quiz: 'quiz-title',
     rythme: 'rhythm-title', tempo: 'tempo-title',
   };
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
@@ -331,6 +333,7 @@ function renderView(moveFocus = false) {
   byId('neck-layout').hidden = setup.hidden;
   renderInstrumentSummary();
   if (current === 'scales') practice.setMode(mode);
+  theory.show(current, mode);
   shell.update(route);
   if (moveFocus) {
     window.scrollTo(0, 0);
@@ -344,6 +347,7 @@ const rhythm = setupRhythm(() => metronome.stop());
 setupFlashcards();
 practice.setOrientation(orientation());
 narrowManche.addEventListener('change', () => {
+  theory.resize();
   practice.setOrientation(orientation());
   board.build(state.settings, orientation());
   renderFrets();

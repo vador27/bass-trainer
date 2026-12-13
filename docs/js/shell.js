@@ -2,6 +2,7 @@ const THEME_KEY = 'bass-trainer.theme';
 const GROUPS = [
   { id: 'apprendre', title: 'Apprendre', icon: 'book', links: [
     ['theorie', 'Encyclopédie', 'Consulter les notions et les cartes mémo.', 'book'],
+    ['quiz', 'Quiz', 'Réviser une notion ou tester plusieurs thèmes.', 'shapes'],
   ] },
   { id: 'pratiquer', title: 'Pratiquer', icon: 'wave', links: [
     ['entrainement', 'Manche', 'Identifier et retrouver les notes.', 'fret'],

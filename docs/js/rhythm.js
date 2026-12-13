@@ -1,4 +1,5 @@
-import { clampBpm, scheduleClick } from './metronome.js';
+import { clampBpm } from './metronome.js';
+import { claimAudio, openAudio, releaseAudio, scheduleClick } from './audio.js';
 import { RHYTHM_GLYPHS } from './notation-glyphs.js';
 
 // Sixteen units per 4/4 bar. Negative values mark rests.
@@ -245,6 +246,7 @@ export function setupRhythm(onStart) {
     if (!running) return;
     generation += 1;
     running = false;
+    releaseAudio(stop);
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
     for (const oscillator of sounds) {
@@ -259,13 +261,12 @@ export function setupRhythm(onStart) {
   play.addEventListener('click', async () => {
     if (running) return stop('Lecture arrêtée.');
     onStart();
+    claimAudio(stop);
     running = true;
     const request = ++generation;
     play.textContent = 'Arrêter';
     try {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      audio ??= new Audio();
-      await audio.resume();
+      audio = await openAudio();
       if (generation !== request) return;
       const bpm = clampBpm(input.valueAsNumber || 80);
       input.value = bpm;

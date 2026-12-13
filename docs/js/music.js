@@ -2,6 +2,81 @@ export const ROOTS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', '
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const NATURAL_PITCHES = [0, 2, 4, 5, 7, 9, 11];
 
+export const pitchClass = value => ((value % 12) + 12) % 12;
+export const midiFrequency = (midi, a4 = 440) => a4 * 2 ** ((midi - 69) / 12);
+export const midiName = midi => ROOTS[pitchClass(midi)] + (Math.floor(midi / 12) - 1);
+
+export function parsePitch(input) {
+  const match = /^([A-G])([#♯b♭]{0,2})(-?\d+)?$/i.exec(input.trim());
+  if (!match) return;
+  const [, rawLetter, accidental, octave] = match;
+  const letter = rawLetter.toUpperCase();
+  const normalized = accidental.replace(/#/g, '♯').replace(/b/gi, '♭');
+  if (normalized.includes('♯') && normalized.includes('♭')) return;
+  const offset = NATURAL_PITCHES[LETTERS.indexOf(letter)] + (normalized.startsWith('♭') ? -normalized.length : normalized.length);
+  const midi = octave === undefined ? null : (Number(octave) + 1) * 12 + offset;
+  if (midi !== null && (midi < 0 || midi > 127)) return;
+  return { name: letter + normalized, pitch: pitchClass(offset), midi };
+}
+
+export function spellDegree(root, target, degree) {
+  const interval = Number(degree.match(/\d+$/)?.[0]);
+  const index = (LETTERS.indexOf(root[0]) + interval - 1) % LETTERS.length;
+  const alteration = pitchClass(target - NATURAL_PITCHES[index] + 6) - 6;
+  return LETTERS[index] + (alteration < 0 ? '♭'.repeat(-alteration) : '♯'.repeat(alteration));
+}
+
+export const CHORDS = {
+  '': { label: 'Major', degrees: ['1', '3', '5'], steps: [0, 4, 7] },
+  m: { label: 'Minor', degrees: ['1', '♭3', '5'], steps: [0, 3, 7] },
+  '5': { label: 'Power Chord', degrees: ['1', '5'], steps: [0, 7] },
+  dim: { label: 'Diminished', degrees: ['1', '♭3', '♭5'], steps: [0, 3, 6] },
+  aug: { label: 'Augmented', degrees: ['1', '3', '♯5'], steps: [0, 4, 8] },
+  sus2: { label: 'Sus2', degrees: ['1', '2', '5'], steps: [0, 2, 7] },
+  sus4: { label: 'Sus4', degrees: ['1', '4', '5'], steps: [0, 5, 7] },
+  '6': { label: 'Major Sixth', degrees: ['1', '3', '5', '6'], steps: [0, 4, 7, 9] },
+  m6: { label: 'Minor Sixth', degrees: ['1', '♭3', '5', '6'], steps: [0, 3, 7, 9] },
+  '7': { label: 'Dominant Seventh', degrees: ['1', '3', '5', '♭7'], steps: [0, 4, 7, 10] },
+  maj7: { label: 'Major Seventh', degrees: ['1', '3', '5', '7'], steps: [0, 4, 7, 11] },
+  m7: { label: 'Minor Seventh', degrees: ['1', '♭3', '5', '♭7'], steps: [0, 3, 7, 10] },
+  m7b5: { label: 'Half-Diminished Seventh', degrees: ['1', '♭3', '♭5', '♭7'], steps: [0, 3, 6, 10] },
+  dim7: { label: 'Diminished Seventh', degrees: ['1', '♭3', '♭5', '♭♭7'], steps: [0, 3, 6, 9] },
+  mmaj7: { label: 'Minor–Major Seventh', degrees: ['1', '♭3', '5', '7'], steps: [0, 3, 7, 11] },
+  add9: { label: 'Add9', degrees: ['1', '3', '5', '9'], steps: [0, 4, 7, 14] },
+  '9': { label: 'Dominant Ninth', degrees: ['1', '3', '5', '♭7', '9'], steps: [0, 4, 7, 10, 14] },
+};
+
+const QUALITY_ALIASES = new Map([
+  ['maj', ''], ['M', ''], ['M7', 'maj7'], ['Δ7', 'maj7'], ['min', 'm'], ['-', 'm'],
+  ['+', 'aug'], ['°', 'dim'], ['ø7', 'm7b5'], ['°7', 'dim7'], ['sus', 'sus4'],
+]);
+
+export function parseChord(input) {
+  const match = /^([A-G](?:[#♯b♭]{1,2})?)([^/]*)(?:\/([A-G][#♯b♭]{0,2}))?$/.exec(input.trim());
+  if (!match) return;
+  const [, name, suffix, bassName] = match;
+  const quality = QUALITY_ALIASES.get(suffix) ?? suffix.toLowerCase().replace(/♭/g, 'b');
+  if (!Object.hasOwn(CHORDS, quality)) return;
+  const root = parsePitch(name);
+  const bass = bassName ? parsePitch(bassName) : root;
+  if (!root || !bass) return;
+  const type = CHORDS[quality];
+  const tones = type.steps.map((step, index) => ({
+    degree: type.degrees[index], pitch: pitchClass(root.pitch + step), name: spellDegree(root.name, root.pitch + step, type.degrees[index]),
+  }));
+  return { root, bass, quality, type, tones, symbol: root.name + quality + (bassName ? '/' + bass.name : '') };
+}
+
+export function chordVoicing(chord, lowest = 48) {
+  const bottom = lowest + pitchClass(chord.bass.pitch - lowest);
+  const origin = bottom + pitchClass(chord.root.pitch - bottom);
+  const tones = chord.type.steps.map(step => {
+    const note = origin + step;
+    return step < 12 && note - bottom >= 12 ? note - 12 : note;
+  });
+  return [...new Set([bottom, ...tones])].sort((a, b) => a - b);
+}
+
 export const SCALES = {
   'minor-pentatonic': { name: 'Minor Pentatonic', degrees: ['1', '♭3', '4', '5', '♭7'], steps: [0, 3, 5, 7, 10] },
   'major-pentatonic': { name: 'Major Pentatonic', degrees: ['1', '2', '3', '5', '6'], steps: [0, 2, 4, 7, 9] },
@@ -105,9 +180,7 @@ export function representativeShape(instrument, pattern, maxFret) {
 }
 
 export function degreeName(root, note, degree) {
-  const index = (LETTERS.indexOf(ROOTS[root][0]) + Number(degree.at(-1)) - 1) % LETTERS.length;
-  const alteration = (note - NATURAL_PITCHES[index] + 18) % 12 - 6;
-  return LETTERS[index] + (alteration < 0 ? '♭'.repeat(-alteration) : '♯'.repeat(alteration));
+  return spellDegree(ROOTS[root], note, degree);
 }
 
 export function materialFor(root, pattern) {

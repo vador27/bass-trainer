@@ -1,3 +1,5 @@
+import { audibleTime, claimAudio, openAudio, releaseAudio, scheduleClick } from './audio.js';
+
 const MIN_BPM = 30;
 const MAX_BPM = 300;
 const DEFAULTS = { bpm: 90, meter: 4, accent: true, swing: 'auto' };
@@ -44,23 +46,6 @@ function savedSettings() {
   return { ...DEFAULTS };
 }
 
-export function scheduleClick(audio, at, frequency, peak = .26) {
-  const oscillator = audio.createOscillator();
-  const volume = audio.createGain();
-  oscillator.frequency.value = frequency;
-  volume.gain.setValueAtTime(.001, at);
-  volume.gain.exponentialRampToValueAtTime(peak, at + .005);
-  volume.gain.exponentialRampToValueAtTime(.001, at + .065);
-  oscillator.connect(volume).connect(audio.destination);
-  oscillator.addEventListener('ended', () => {
-    oscillator.disconnect();
-    volume.disconnect();
-  }, { once: true });
-  oscillator.start(at);
-  oscillator.stop(at + .07);
-  return oscillator;
-}
-
 export function setupMetronome(onStart = () => {}) {
   const get = id => document.getElementById('tempo-' + id);
   const input = get('bpm');
@@ -96,7 +81,7 @@ export function setupMetronome(onStart = () => {}) {
     settings.bpm = Number.isFinite(value) ? clampBpm(value) : settings.bpm;
     input.value = settings.bpm;
     if (running && lastAt !== undefined) {
-      const now = audioTime();
+      const now = audibleTime(audio);
       const position = advancePendulum(now);
       nextAt = Math.max(audio.currentTime + .02, lastAt + 60 / settings.bpm);
       if (!scheduledBeats.length) previousSwing = { at: now, value: position };
@@ -121,13 +106,6 @@ export function setupMetronome(onStart = () => {}) {
     nextSide *= -1;
   }
 
-  function audioTime() {
-    const stamp = audio.getOutputTimestamp?.();
-    if (!stamp?.performanceTime) return audio.currentTime;
-    const elapsed = (performance.now() - stamp.performanceTime) / 1000;
-    return Math.max(0, Math.min(audio.currentTime, stamp.contextTime + elapsed));
-  }
-
   function advancePendulum(now) {
     let reached;
     while (scheduledBeats[0]?.at <= now) reached = scheduledBeats.shift();
@@ -141,7 +119,7 @@ export function setupMetronome(onStart = () => {}) {
   }
 
   function animate() {
-    const angle = advancePendulum(audioTime()) * swingDegrees(settings.swing, reducedMotion.matches);
+    const angle = advancePendulum(audibleTime(audio)) * swingDegrees(settings.swing, reducedMotion.matches);
     pendulum.style.setProperty('--pendulum-angle', angle + 'deg');
     animation = requestAnimationFrame(animate);
   }
@@ -160,6 +138,7 @@ export function setupMetronome(onStart = () => {}) {
   function stop() {
     generation += 1;
     running = false;
+    releaseAudio(stop);
     clearInterval(clock);
     cancelAnimationFrame(animation);
     scheduledBeats.length = 0;
@@ -183,17 +162,11 @@ export function setupMetronome(onStart = () => {}) {
     }
     onStart();
     const attempt = ++generation;
+    claimAudio(stop);
     running = true;
     play.textContent = 'Arrêter';
     try {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!audio || audio.state === 'closed') {
-        audio = new Audio();
-        audio.addEventListener('statechange', () => {
-          if (running && (audio.state === 'interrupted' || audio.state === 'closed')) stop();
-        });
-      }
-      await audio.resume();
+      audio = await openAudio();
       if (attempt !== generation) return;
       tab.setAttribute('data-playing', '');
       tab.setAttribute('aria-label', 'Pratiquer, métronome en marche');
@@ -201,7 +174,7 @@ export function setupMetronome(onStart = () => {}) {
       lastAt = undefined;
       nextSide = -1;
       pendulum.classList.remove('settling');
-      previousSwing = { at: audioTime(), value: 0 };
+      previousSwing = { at: audibleTime(audio), value: 0 };
       nextAt = audio.currentTime + Math.min(.24, 30 / settings.bpm);
       schedule();
       clock = setInterval(schedule, 25);

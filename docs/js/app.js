@@ -1,5 +1,5 @@
 import {
-  DEFAULT_SETTINGS, LEVELS, MAX_FRET, NOTES, TUNINGS, instrumentStrings, maxLevel, newProfile,
+  exerciseRange, DEFAULT_SETTINGS, LEVELS, MAX_FRET, NOTES, TUNINGS, instrumentStrings, maxLevel, newProfile,
   nextQuestion, positionLabel, recordAnswer, scopeKey, stringLabel, validSettings, weakSpots,
 } from './trainer.js';
 import { createFretboard, element as makeText } from './fretboard.js';
@@ -10,11 +10,10 @@ import { setupRhythm } from './rhythm.js';
 import { resolveRoute, setupShell } from './shell.js';
 import { setupTheory } from './theory.js';
 import { setupEar } from './ear.js';
-import { setupComposition } from './composition.js';
 import { setupBacking } from './backing.js';
 import { setupTools } from './tools.js';
 import { neckOrientation } from './orientation.js';
-import { setupPreferences } from './preferences.js';
+import { setupPreferences, setupVolume } from './preferences.js';
 import { setupOffline } from './pwa.js';
 
 const STORAGE_KEY = 'angle-mort.bass-trainer.v1';
@@ -116,6 +115,11 @@ function renderStringOptions() {
 
 function setupSettings() {
   renderStringOptions();
+  byId('accidentals').checked = !!state.settings.accidentals;
+  byId('enable-accidentals').onclick = () => {
+    byId('accidentals').checked = true;
+    changeSettings({ ...state.settings, accidentals: true });
+  };
   for (const [id, preset] of Object.entries(TUNINGS)) tuning.append(new Option(preset.label, id));
   stringCount.value = state.settings.stringCount;
   tuning.value = state.settings.tuning;
@@ -145,7 +149,7 @@ function setupSettings() {
     const data = new FormData(form);
     const settings = {
       ...state.settings,
-      strings: data.getAll('strings'), min: Number(data.get('min')), max: Number(data.get('max')),
+      accidentals: data.has('accidentals'), strings: data.getAll('strings'), min: Number(data.get('min')), max: Number(data.get('max')),
     };
     const error = byId('settings-error');
     if (!validSettings(settings)) {
@@ -192,11 +196,17 @@ function renderInstrumentSummary() {
 function renderScope() {
   renderInstrumentSummary();
   for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === state.settings.mode));
-  board.build(state.settings, orientation());
   practice.setSettings(state.settings);
 }
 
+function buildQuestionBoard() {
+  const compact = narrowManche.matches && orientation() === 'vertical' && item?.type === 'identify';
+  byId('entrainement').classList.toggle('compact-question', compact);
+  board.build(compact ? exerciseRange(state.settings, item.cells[0].fret) : state.settings, orientation());
+}
+
 function renderFrets() {
+  if (!item) return board.paint(() => ({}));
   board.paint((cell, active) => {
     const target = item.cells.some(entry => entry.id === cell.id);
     const chosen = selected.has(cell.id);
@@ -227,22 +237,37 @@ function renderNotes() {
     return;
   }
   notes.replaceChildren(...item.noteChoices.map(value => {
-    const button = makeButton(NOTES[value], 'note-choice');
+    const button = makeButton(NOTES[value].replace(' / ', '/'), 'note-choice');
     button.dataset.note = value;
     button.addEventListener('click', () => finish(value));
     return button;
   }));
 }
 
+function levelName(level) {
+  if (level === 2) return LEVELS[2];
+  return LEVELS[Number(!!state.settings.accidentals)] + (level === 1 ? ' · Consolidation' : '');
+}
+
 function ask(moveFocus = false) {
   const current = profile();
   item = nextQuestion(state.settings, current, previousId);
+  buildQuestionBoard();
+  byId('enable-accidentals').hidden = !!item;
+  if (!item) {
+    prompt.textContent = 'Aucune note naturelle dans cette zone.';
+    byId('instructions').textContent = 'Élargis la zone ou active les Accidentals.';
+    byId('level').textContent = feedback.textContent = '';
+    notes.hidden = next.hidden = reveal.hidden = check.hidden = true;
+    renderFrets();
+    renderScores();
+    return;
+  }
   previousId = item.id;
   result = undefined;
   selected = new Set();
   feedback.textContent = '';
-  byId('level').textContent = item.type !== 'all' && item.noteChoices.length === 12 && current.level === 0
-    ? LEVELS[1] : LEVELS[current.level];
+  byId('level').textContent = levelName(current.level);
   const instructions = byId('instructions');
   const note = NOTES[item.note];
   if (item.type === 'identify') {
@@ -263,7 +288,10 @@ function ask(moveFocus = false) {
   renderFrets();
   renderNotes();
   renderScores();
-  if (moveFocus) prompt.focus();
+  if (moveFocus) {
+    prompt.focus({ preventScroll: true });
+    if (narrowManche.matches) prompt.scrollIntoView({ block: 'nearest' });
+  }
   board.reveal(item.type === 'identify' ? item.cells[0].id : undefined);
 }
 
@@ -291,7 +319,7 @@ function finish(answer) {
   const solution = item.type === 'identify'
     ? NOTES[item.note]
     : item.cells.map(positionLabel).join(' ; ');
-  const change = previousLevel === current.level ? '' : ' Prochain niveau — ' + LEVELS[current.level] + '.';
+  const change = previousLevel === current.level ? '' : ' Prochain niveau — ' + levelName(current.level) + '.';
   feedback.textContent = prefix + ' ' + solution + '.' + change;
   feedback.dataset.outcome = correct ? 'correct' : answer === null ? 'revealed' : 'wrong';
   reveal.hidden = true;
@@ -334,20 +362,34 @@ function renderView(moveFocus = false) {
   if (current !== 'oreille') ear.stop();
   const titles = {
     accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title', quiz: 'quiz-title',
-    rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title', composition: 'composition-title', 'mes-compositions': 'library-title',
+    rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title',
     backing: 'backing-title', outils: 'tools-title', reglages: 'preferences-title',
   };
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
-  setup.hidden = current !== 'entrainement' && current !== 'scales';
-  zone.hidden = current !== 'entrainement';
-  byId('neck-layout').hidden = setup.hidden;
+  const preferences = current === 'reglages';
+  const instrumentControls = byId('instrument-controls');
+  const layout = byId('neck-layout');
+  const modeSelector = byId('mode-selector');
+  if (preferences) {
+    instrumentControls.append(setup, modeSelector);
+    setup.open = true;
+  } else if (setup.parentElement !== layout) {
+    layout.append(setup);
+    byId('mode-title').after(modeSelector);
+    syncSetup();
+  }
+  setup.hidden = !preferences && current !== 'entrainement' && current !== 'scales';
+  zone.hidden = !preferences && current !== 'entrainement';
+  layout.hidden = preferences || setup.hidden;
+  if (!preferences) {
+    try { localStorage.setItem('bass-trainer.last', location.hash.slice(1) || 'accueil'); } catch {}
+  }
   renderInstrumentSummary();
   if (current === 'scales') {
     practice.setMode(mode);
     if (mode === 'scales' && parameter && variant) practice.setScale(parameter, variant);
   }
   theory.show(current, mode);
-  composition.show(current, mode);
   backing.show(current);
   musicTools.show(current, mode, parameter);
   shell.update(route);
@@ -361,27 +403,34 @@ setupSettings();
 const metronome = setupMetronome(() => rhythm.stop());
 const rhythm = setupRhythm(() => metronome.stop());
 const ear = setupEar(byId('ear-content'), () => state.settings);
-const composition = setupComposition(byId('composition-content'), byId('library-content'), () => state.settings);
-const backing = setupBacking(byId('backing-content'), composition, () => state.settings);
+const backing = setupBacking(byId('backing-content'), () => state.settings);
 const musicTools = setupTools(byId('tools-content'), () => state.settings);
 setupFlashcards();
 practice.setOrientation(orientation());
 function refreshOrientation() {
   theory.resize();
   practice.setOrientation(orientation());
-  board.build(state.settings, orientation());
+  buildQuestionBoard();
   renderFrets();
-  if (item.type === 'identify' || (result && item.type === 'locate')) board.reveal(item.cells[0].id);
+  if (item?.type === 'identify' || (item && result && item.type === 'locate')) board.reveal(item.cells[0].id);
   ear.resize();
 }
 narrowManche.addEventListener('change', refreshOrientation);
 setupPreferences(byId('preferences-content'), refreshOrientation);
+setupVolume();
 const compactSetup = matchMedia('(max-width: 560px)');
 function syncSetup() { setup.open = !compactSetup.matches; }
 syncSetup();
 compactSetup.addEventListener('change', syncSetup);
-renderView();
+if (!location.hash) {
+  try {
+    const start = localStorage.getItem('bass-trainer.launch');
+    const path = start === 'last' ? localStorage.getItem('bass-trainer.last') : start;
+    if (path) history.replaceState(null, '', '#' + path);
+  } catch {}
+}
 renderScope();
+renderView();
 renderStorageStatus();
 ask();
 window.addEventListener('hashchange', () => renderView(true));

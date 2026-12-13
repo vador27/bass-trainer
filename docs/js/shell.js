@@ -1,4 +1,3 @@
-const THEME_KEY = 'bass-trainer.theme';
 const GROUPS = [
   { id: 'apprendre', title: 'Apprendre', icon: 'book', links: [
     ['theorie', 'Encyclopédie', 'Consulter les notions et les cartes mémo.', 'book'],
@@ -13,16 +12,16 @@ const GROUPS = [
   { id: 'explorer', title: 'Explorer', icon: 'shapes', links: [
     ['scales/scales', 'Gammes', 'Voir les notes et les degrés sur le manche.', 'fret'],
     ['scales/shapes', 'Formes', 'Retrouver des formes transposables.', 'shapes'],
-    ['outils', 'Outils musicaux', 'Accorder, analyser ou transposer.', 'tool'],
-  ] },
-  { id: 'creer', title: 'Créer', icon: 'edit', links: [
-    ['composition', 'Composition Lab', 'Écrire et écouter une progression et sa ligne de basse.', 'edit'],
-    ['backing', 'Backing Tracks', 'Créer un accompagnement et jouer par-dessus.', 'disc'],
-    ['mes-compositions', 'Mes compositions', 'Ouvrir les projets enregistrés sur cet appareil.', 'folder'],
+    ['outils/accords', 'Music Finder', 'Identifier les accords, gammes et tonalités.', 'shapes'],
+    ['backing', 'Backing Tracks', 'Jouer avec une batterie et un piano.', 'disc'],
+    ['outils/accordeur', 'Accordeur', 'Accorder ta basse ou écouter une référence.', 'tool'],
+    ['outils/transposer', 'Transpositeur', 'Changer la tonalité des notes ou des accords.', 'wave'],
   ] },
 ];
 
 const ICONS = {
+  volume: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  muted: 'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
   book: 'M3 4c3 0 6 0 9 3 3-3 6-3 9-3v14c-3 0-6 0-9 3-3-3-6-3-9-3zM12 7v14',
   wave: 'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',
   headphones: 'M3 14v-2a9 9 0 0 1 18 0v2M3 14h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z',
@@ -55,7 +54,14 @@ function availableGroups() {
 }
 
 export function resolveRoute(hash) {
-  const [name, ...detail] = hash.replace(/^#/, '').split('/');
+  const path = hash.replace(/^#/, '');
+  const redirects = new Map([
+    ['creer', 'explorer'], ['composition', 'backing'], ['mes-compositions', 'reglages'],
+    ['outils', 'explorer'], ['outils/cycle', 'scales/scales'], ['outils/tempo', 'tempo'],
+    ['outils/intervalles', 'theorie/intervalles'], ['outils/manche', 'outils/accords'],
+    ['outils/analyse', 'outils/accords'],
+  ]);
+  const [name, ...detail] = (redirects.get(path) ?? redirects.get(path.split('/')[0] === 'composition' ? 'composition' : path.split('/').slice(0, 2).join('/')) ?? path).split('/');
   if (name === 'reglages') return { page: name, group: null, detail: [] };
   const groups = availableGroups();
   if (groups.some(group => group.id === name)) return { page: 'accueil', group: name, detail: [] };
@@ -67,10 +73,8 @@ export function setupShell() {
   const nav = document.querySelector('.section-nav');
   const hub = document.getElementById('studio-groups');
   const title = document.getElementById('studio-title');
-  const toggle = document.getElementById('theme-toggle');
   const preferences = document.getElementById('preferences-link');
   preferences.replaceChildren(icon('settings'));
-  const header = document.querySelector('.app-header');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const groups = availableGroups();
   const tabs = groups.map(group => {
@@ -81,25 +85,17 @@ export function setupShell() {
     return tab;
   });
   nav.replaceChildren(...tabs);
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--header-height', header.getBoundingClientRect().height + 'px');
-  }).observe(header);
-
+  const system = matchMedia('(prefers-color-scheme: light)');
   function applyTheme(value) {
-    const light = value === 'light';
+    const light = value === 'light' || (value === 'auto' && system.matches);
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
     themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
-    toggle.setAttribute('aria-label', light ? 'Activer le thème sombre' : 'Activer le thème clair');
-    toggle.replaceChildren(icon(light ? 'moon' : 'sun'));
-  }
-  applyTheme(document.documentElement.dataset.theme);
-  toggle.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    applyTheme(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch { /* Reste utilisable pour cette session. */ }
     window.dispatchEvent(new Event('studio-theme'));
+  }
+  system.addEventListener('change', () => {
+    if (document.getElementById('theme-select').value === 'auto') applyTheme('auto');
   });
-
+  window.addEventListener('theme-choice', event => applyTheme(event.detail));
   function update(route) {
     if (route.page === 'reglages') preferences.setAttribute('aria-current', 'page');
     else preferences.removeAttribute('aria-current');

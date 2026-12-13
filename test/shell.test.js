@@ -16,3 +16,11 @@ test('l’accueil et ses catégories ont une destination stable', () => {
   assert.deepEqual(resolveRoute(''), { page: 'accueil', group: null, detail: [] });
   assert.deepEqual(resolveRoute('#inexistant'), resolveRoute(''));
 });
+
+
+test('les anciens outils rejoignent les modules conservés', () => {
+  assert.equal(resolveRoute('#composition/old').page, 'backing');
+  assert.equal(resolveRoute('#outils/tempo').page, 'tempo');
+  assert.equal(resolveRoute('#outils/accordeur').group, 'explorer');
+  assert.equal(resolveRoute('#mes-compositions').page, 'reglages');
+});

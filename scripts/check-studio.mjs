@@ -5,6 +5,7 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   const viewport = (width, height) => cdp('Emulation.setDeviceMetricsOverride',
     { width, height, mobile: width < 681, deviceScaleFactor: 1 });
   const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+  const theme = value => evaluate(`{ const select = document.querySelector('#theme-select'); select.value = '${value}'; select.dispatchEvent(new Event('change')); }`);
   await viewport(320, 790);
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
   await cdp('Page.navigate', { url: base });
@@ -13,8 +14,10 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   assert.equal(await evaluate("[...document.querySelectorAll('.section-nav a')].every(a => a.offsetHeight >= 44)"), true);
   await evaluate('window.scrollTo(0, 400)');
-  assert.ok(await evaluate("document.querySelector('.app-header').getBoundingClientRect().top >= 0"));
-  await click('#theme-toggle');
+  assert.ok(await evaluate("document.querySelector('.app-header').getBoundingClientRect().bottom <= 0"));
+  await click('#preferences-link');
+  await until("!document.querySelector('#reglages').hidden");
+  await theme('light');
   assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
   assert.equal(await evaluate("document.querySelector('meta[name=theme-color]').content"), '#F4F1EA');
   console.log(await capture('studio-mobile'));
@@ -28,6 +31,8 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await until("!document.querySelector('#entrainement').hidden");
   await click('[data-mode=identify]');
+  assert.equal(await evaluate("document.querySelectorAll('#neck .fret').length"), 45);
+  assert.equal(await evaluate("document.querySelectorAll('#note-choices button').length"), 7);
   const question = await evaluate("document.querySelector('#neck [data-mark=prompt]').dataset.position");
   assert.equal(await evaluate("document.querySelector('#neck').classList.contains('vertical')"), true);
   await evaluate('history.back()');
@@ -41,9 +46,9 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await until("document.querySelectorAll('.shape-card').length === 2");
   const sample = "(() => { const c = document.querySelector('.shape-card canvas'); return [...c.getContext('2d').getImageData(0,0,c.width,c.height).data].some((v,i,a) => i % 4 === 0 && v === COLOR && a[i+3] === 255); })()";
   await until(sample.replace('COLOR', '184'));
-  await click('#theme-toggle');
+  await theme('dark');
   await until(sample.replace('COLOR', '232'));
-  await click('#theme-toggle');
+  await theme('light');
   console.log(await capture('studio-desktop'));
   await until("navigator.serviceWorker.controller && document.querySelector('#offline-status').textContent === 'Prêt hors ligne.'");
   await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });

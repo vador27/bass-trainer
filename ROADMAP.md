@@ -1,3 +1,26 @@
+# Bass Trainer 0.8.0
+
+Branche codex/studio-080, base publique 0.7.0 (d821d72).
+Les anciens projets doivent rester exportables. La sauvegarde, le lecteur et les outils utilisent encore project.js. La suppression de l’éditeur doit préserver ces contrats.
+
+1. Audit validé · 52 tests Node et parcours Chrome de référence réussis.
+2. Navigation en trois sections
+3. Réglages et en-tête
+4. Retrait du Lab et des outils redondants
+5. Mixage Web Audio
+6. Neuf cases et Accidentals
+7. Lecture rythmique
+8. Backing Tracks à deux pistes
+9. Music Finder
+10. Apprendre
+11. Ergonomie mobile
+12. Composants et styles
+13. PWA et migrations
+14. Scénarios et régressions
+15. Publication et vérification publique
+
+## Historique 0.7.0
+
 # Bass Trainer — chantier Analog Studio
 
 Version 0.7.0 préparée sur `studio-next`. La version de référence antérieure est la 0.6.0 (`6295c1e`).

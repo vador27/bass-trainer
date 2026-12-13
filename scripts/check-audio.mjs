@@ -38,6 +38,14 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until }) => {
   assert.equal(await evaluate('lastTick'), frozen);
   await evaluate('transport.setTempo(180); transport.setTrack("keys", {mute:true}); transport.play()');
   await until("transport.state === 'playing' && lastTick !== " + frozen);
+  for (const value of [0, 25, 50, 75, 100]) {
+    await evaluate(`{ const input = document.querySelector('#volume-panel input'); input.value = ${value}; input.dispatchEvent(new Event('input')); }`);
+    await until(`import('./js/volume.js').then(async v => v.output(await (await import('./js/audio.js')).openAudio()).gain.value === ${value / 100})`);
+  }
+  await evaluate("document.querySelector('#volume-panel button').click()");
+  await until("import('./js/volume.js').then(v => v.volumeOf('master') === 0)");
+  await evaluate("document.querySelector('#volume-panel button').click()");
+  await until("import('./js/volume.js').then(v => v.volumeOf('master') === 1)");
   await evaluate('transport.stop()');
   assert.equal(await evaluate('lastTick'), 0);
   console.log('Audio Chrome : planification, polyphonie, exclusion du métronome, pause, reprise et arrêt vérifiés.');

@@ -22,16 +22,11 @@ await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture })
   await press('Activer le microphone');
   await until("document.querySelector('.tuner-reading').textContent.includes('B0')");
   console.log(await capture('accordeur-mobile'));
-  await evaluate("location.hash = 'outils/intervalles'");
-  await until("document.querySelector('.tools-panel').textContent.includes('Augmented Fourth')");
-  assert.equal(await evaluate('window.testTracks[0].readyState'), 'ended');
-  await evaluate("document.querySelectorAll('.tools-panel input')[1].value = 'G♭3'");
-  await press('Comparer les notes');
-  assert.match(await evaluate("document.querySelector('.tools-panel [role=status]').textContent"), /Diminished Fifth/);
   await evaluate("location.hash = 'outils/gammes'");
+  await until("window.testTracks[0].readyState === 'ended'");
   await until("document.querySelector('.tool-results a')");
   await evaluate("document.querySelector('.tool-results a').click()");
   await until("document.querySelector('#practice-prompt').textContent.includes('E Minor Pentatonic')");
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  console.log('Outils Chrome : activation à la demande, signal B0 simulé, piste micro libérée, orthographe et lien vers le visualiseur.');
+  console.log('Outils Chrome : activation à la demande, signal B0 simulé, piste micro libérée, lien vers le visualiseur.');
 }));

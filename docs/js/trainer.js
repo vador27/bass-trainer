@@ -21,13 +21,13 @@ export const NATURALS = [0, 2, 4, 5, 7, 9, 11];
 export const MAX_FRET = 24;
 export const MODES = ['identify', 'locate', 'mixed'];
 export const DEFAULT_SETTINGS = {
-  stringCount: 5, tuning: 'standard', strings: ['B', 'E'], min: 0, max: 12, mode: 'mixed',
+  accidentals: false, stringCount: 5, tuning: 'standard', strings: ['B', 'E'], min: 0, max: 12, mode: 'mixed',
 };
 export const LEVELS = ['Natural Notes', 'Chromatic Notes', 'Recherche avancée'];
 const WINDOW = 12;
 
 export function validSettings(settings) {
-  if (!settings) return false;
+  if (!settings || (settings.accidentals !== undefined && typeof settings.accidentals !== 'boolean')) return false;
   const { stringCount = 5, tuning = 'standard' } = settings;
   if (![4, 5].includes(stringCount) || !Object.hasOwn(TUNINGS, tuning)) return false;
   const available = instrumentStrings({ stringCount, tuning });
@@ -57,7 +57,7 @@ export function scopeKey(settings) {
   const strings = instrumentStrings(settings).filter(string => settings.strings.includes(string.id));
   // Conserve les clés de progression enregistrées dans la première version.
   const instrument = stringCount === 5 && tuning === 'standard' ? '' : stringCount + '-' + tuning + '/';
-  return instrument + strings.map(string => string.id).join('') + '/' + settings.min + '-' + settings.max + '/' + settings.mode;
+  return instrument + strings.map(string => string.id).join('') + '/' + settings.min + '-' + settings.max + '/' + settings.mode + (settings.accidentals ? '/chromatic' : '');
 }
 
 export function stringLabel(name, number) {
@@ -82,9 +82,18 @@ function groupBy(cells, keyFor) {
   return [...groups.values()];
 }
 
+export function exerciseRange(settings, target) {
+  const min = Math.max(settings.min, Math.min(target - 4, settings.max - 8));
+  return { ...settings, min, max: Math.min(settings.max, min + 8) };
+}
+
+function eligible(settings) {
+  return positions(settings).filter(cell => settings.accidentals || NATURALS.includes(cell.note));
+}
+
 export function maxLevel(settings) {
   if (settings.mode === 'identify') return 1;
-  return groupBy(positions(settings), cell => cell.note).some(group => group.length > 1) ? 2 : 1;
+  return groupBy(eligible(settings), cell => cell.note).some(group => group.length > 1) ? 2 : 1;
 }
 
 function question(type, cells) {
@@ -112,19 +121,17 @@ function choose(items, skills, previousId, random) {
 }
 
 export function nextQuestion(settings, profile, previousId, random = Math.random) {
-  const all = positions(settings);
-  const natural = all.filter(cell => NATURALS.includes(cell.note));
-  const naturalOnly = profile.level === 0 && natural.length > 0;
-  const active = naturalOnly ? natural : all;
+  const active = eligible(settings);
+  if (!active.length) return null;
+  const naturalOnly = !settings.accidentals;
   const candidates = [];
   if (settings.mode !== 'locate') {
     candidates.push(active.map(cell => question('identify', [cell])));
   }
   if (settings.mode !== 'identify') {
-    const groups = profile.level === 2
-      ? groupBy(active, cell => cell.note).filter(group => group.length > 1)
-      : groupBy(active, cell => cell.string + '/' + cell.note);
-    candidates.push(groups.map(cells => question(profile.level === 2 ? 'all' : 'locate', cells)));
+    const multiple = profile.level === 2 ? groupBy(active, cell => cell.note).filter(group => group.length > 1) : [];
+    const groups = multiple.length ? multiple : groupBy(active, cell => cell.string + '/' + cell.note);
+    candidates.push(groups.map(cells => question(multiple.length ? 'all' : 'locate', cells)));
   }
   const fresh = candidates.filter(items => items.some(item => item.id !== previousId));
   const choices = fresh.length ? fresh : candidates;

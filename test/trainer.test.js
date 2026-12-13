@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  DEFAULT_SETTINGS, NATURALS, STRINGS, grade, maxLevel, newProfile, nextQuestion, position,
+  exerciseRange, DEFAULT_SETTINGS, NATURALS, STRINGS, grade, maxLevel, newProfile, nextQuestion, position,
   positions, recordAnswer, scopeKey, validSettings, weakSpots,
 } from '../docs/js/trainer.js';
 
@@ -28,7 +28,8 @@ test('questions naturelles et changement de sens en mode mixte', () => {
   assert.notEqual(nextQuestion(DEFAULT_SETTINGS, profile, question.id, () => 0).id, question.id);
   assert.equal(nextQuestion(DEFAULT_SETTINGS, profile, null, () => 0.99).type, 'locate');
   const tiny = { ...DEFAULT_SETTINGS, strings: ['B'], min: 2, max: 2 };
-  const chromatic = nextQuestion(tiny, profile, null, () => 0);
+  assert.equal(nextQuestion(tiny, profile, null), null);
+  const chromatic = nextQuestion({ ...tiny, accidentals: true }, profile, null, () => 0);
   assert.equal(chromatic.note, 1);
   assert.equal(chromatic.noteChoices.length, 12);
   assert.equal(maxLevel(tiny), 1);
@@ -75,4 +76,19 @@ test('les erreurs donnent plus de poids aux positions à revoir, puis les réuss
   for (let i = 0; i < 3; i += 1) recordAnswer(profile, missed, missed.note, 1);
   assert.equal(weakSpots(profile).length, 0);
   assert.notEqual(nextQuestion(settings, profile, null, () => 0.3).id, missed.id);
+});
+
+
+test('neuf cases bornées et Accidentals indépendants de la progression', () => {
+  for (const max of [5, 12, 24]) for (let fret = 0; fret <= max; fret++) {
+    const range = exerciseRange({ min: 0, max }, fret);
+    assert.equal(range.max - range.min, Math.min(8, max));
+    assert.equal(range.min, Math.max(0, Math.min(fret - 4, max - 8)));
+  }
+  for (const level of [0, 1, 2]) {
+    const item = nextQuestion(DEFAULT_SETTINGS, { ...newProfile(), level });
+    assert.ok(NATURALS.includes(item.note));
+    assert.deepEqual(item.noteChoices, NATURALS);
+  }
+  assert.notEqual(scopeKey(DEFAULT_SETTINGS), scopeKey({ ...DEFAULT_SETTINGS, accidentals: true }));
 });

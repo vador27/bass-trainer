@@ -216,7 +216,7 @@ export function setupTheory(getInstrument, orientation) {
           const neck = node('div', '', 'neck');
           wrap.append(neck);
           graphic.append(wrap);
-          const diagram = createFretboard(neck, wrap, null, cell => audition(root + positions.get(cell.id).step).catch(() => {}));
+          const diagram = createFretboard(neck, wrap, null, cell => audition(root + positions.get(cell.id).step, 'bass', .32, 440, 'theory').catch(() => {}));
           destroyBoard = diagram.destroy;
           const ids = layout.cells.map(cell => cell.id + cell.fret);
           const positions = new Map(ids.map((id, index) => [id, { step: shape.steps[index], degree: shape.degrees[index] }]));

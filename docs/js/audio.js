@@ -1,3 +1,4 @@
+import { output } from './volume.js';
 import { midiFrequency } from './music.js';
 import { meterSpec, playWindow, ticksToSeconds, secondsToTicks } from './timeline.js';
 
@@ -62,7 +63,7 @@ function attachVoice(source, nodes, at, end) {
   return source;
 }
 
-export function scheduleClick(audio, at, frequency, peak = .26, destination = audio.destination) {
+export function scheduleClick(audio, at, frequency, peak = .26, destination = output(audio, 'tempo')) {
   const oscillator = audio.createOscillator();
   oscillator.frequency.value = frequency;
   const gain = envelope(audio, destination, at, peak, .005, .065);
@@ -120,14 +121,14 @@ function stopPreview() {
   releaseAudio(stopPreview);
 }
 
-export async function audition(midi, instrument = 'bass', duration = .32, a4 = 440) {
+export async function audition(midi, instrument = 'bass', duration = .32, a4 = 440, channel = 'neck') {
   stopPreview();
   const ticket = auditionId;
   claimAudio(stopPreview);
   try {
     const audio = await openAudio();
     if (ticket !== auditionId) return;
-    const source = voice(audio, audio.destination, instrument, { midi, a4, velocity: .66 }, audio.currentTime + .012, duration);
+    const source = voice(audio, output(audio, channel), instrument, { midi, a4, velocity: .66 }, audio.currentTime + .012, duration);
     preview = source;
     source.addEventListener('ended', () => {
       if (preview === source) stopPreview();
@@ -138,7 +139,7 @@ export async function audition(midi, instrument = 'bass', duration = .32, a4 = 4
   }
 }
 
-export function createTransport({ onState = () => {}, onTick = () => {} } = {}) {
+export function createTransport({ channel = 'theory', onState = () => {}, onTick = () => {} } = {}) {
   let score;
   let bpm;
   let audio;
@@ -254,7 +255,7 @@ export function createTransport({ onState = () => {}, onTick = () => {} } = {}) 
       audio = await openAudio();
       if (ticket !== generation) return;
       master = audio.createGain();
-      master.connect(audio.destination);
+      master.connect(output(audio, channel));
       for (const row of mixer.values()) {
         row.gain = audio.createGain();
         row.gain.gain.value = 0;

@@ -35,10 +35,10 @@ test('le décompte et les silences conservent les décalages du rythme', () => {
 
 test('une mesure sépare deux départs et la lecture suit le nombre de mesures demandé', () => {
   const measures = generateRhythm('beginner', () => 0, MAX_MEASURES);
-  assert.equal(measures.length, 8);
+  assert.equal(measures.length, 16);
   const timeline = rhythmTimeline(measures, 120, true);
   assert.equal(timeline.events.find(event => event.bar === 7).at, 16);
-  assert.equal(timeline.duration, 18);
+  assert.equal(timeline.duration, 34);
   assert.equal(generateRhythm('advanced', () => .99, 1).length, 1);
-  assert.throws(() => generateRhythm('beginner', Math.random, 9), RangeError);
+  assert.throws(() => generateRhythm('beginner', Math.random, 17), RangeError);
 });

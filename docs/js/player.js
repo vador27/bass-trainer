@@ -53,7 +53,7 @@ export function phraseScore(pitches, { bpm = 90, instrument = 'bass', together =
   });
 }
 
-export function createPlayer({ onTick = () => {}, tracks = false, expanded = false, loopDefault = false, onTrackChange = () => {} } = {}) {
+export function createPlayer({ channel = 'theory', onTick = () => {}, tracks = false, expanded = false, loopDefault = false, onTrackChange = () => {} } = {}) {
   const root = node('div', '', 'studio-player');
   const bar = node('div', '', 'player-actions');
   const controls = node('div', '', 'player-settings');
@@ -82,7 +82,7 @@ export function createPlayer({ onTick = () => {}, tracks = false, expanded = fal
     try { await action(); }
     catch { message.textContent = 'Lecture indisponible. Réessaie après avoir vérifié la sortie audio.'; }
   }
-  const transport = createTransport({
+  const transport = createTransport({ channel,
     onState: current => {
       start.textContent = current === 'playing' ? 'Pause' : current === 'paused' ? 'Reprendre' : 'Écouter';
       start.disabled = current === 'loading';

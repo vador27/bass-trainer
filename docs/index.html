@@ -11,7 +11,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <script>
     try {
-      if (localStorage.getItem('bass-trainer.theme') === 'light') document.documentElement.dataset.theme = 'light';
+      const theme = localStorage.getItem('bass-trainer.theme');
+      if (theme === 'light' || (theme === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light';
     } catch {}
   </script>
   <link rel="stylesheet" href="./assets/styles/app.css">
@@ -22,7 +23,8 @@
     <header class="app-header">
       <h1><a href="#accueil">Bass Trainer</a></h1>
       <div class="header-tools">
-        <button type="button" id="theme-toggle" aria-label="Activer le thème clair" class="theme-toggle secondary">☼</button>
+        <button type="button" id="volume-toggle" class="theme-toggle secondary" aria-label="Volume général" aria-controls="volume-panel" aria-expanded="false"></button>
+        <div id="volume-panel" class="panel" hidden></div>
         <a href="#reglages" id="preferences-link" class="theme-toggle secondary" aria-label="Réglages">⚙</a>
       </div>
       <nav aria-label="Sections principales" class="section-nav"></nav>
@@ -68,6 +70,7 @@
             <select id="min-fret" name="min"></select>
             <select id="max-fret" name="max"></select>
           </div>
+          <label class="accent-toggle"><input type="checkbox" id="accidentals" name="accidentals"> Inclure les Accidentals (♯ / ♭)</label>
           <button type="submit" class="secondary">Appliquer</button>
           <p id="settings-error" role="alert"></p>
         </form>
@@ -91,6 +94,7 @@
           <h3 id="prompt" tabindex="-1"></h3>
           <p id="instructions" class="muted"></p>
         </section>
+        <button id="enable-accidentals" type="button" class="secondary" hidden>Activer les Accidentals</button>
         <div class="neck-scroll" id="neck-scroll" role="region" aria-label="Manche, défilement horizontal">
           <div id="neck" class="neck" role="group" aria-label="Manche"></div>
         </div>
@@ -207,11 +211,10 @@
     <section id="reglages" class="theory" aria-labelledby="preferences-title" hidden>
       <h2 id="preferences-title" tabindex="-1">Réglages</h2>
       <div id="preferences-content"></div>
-    </section>
-
-    <section id="composition" class="theory" aria-labelledby="composition-title" hidden>
-      <h2 id="composition-title" tabindex="-1">Composition Lab</h2>
-      <div id="composition-content"></div>
+      <details class="panel lesson-block" id="instrument-preferences">
+        <summary>Instrument et préférences de pratique</summary>
+        <div id="instrument-controls"></div>
+      </details>
     </section>
 
     <section id="backing" class="theory" aria-labelledby="backing-title" hidden>
@@ -219,16 +222,11 @@
       <div id="backing-content"></div>
     </section>
 
-    <section id="mes-compositions" class="theory" aria-labelledby="library-title" hidden>
-      <h2 id="library-title" tabindex="-1">Mes compositions</h2>
-      <div id="library-content"></div>
-    </section>
-
     <section id="rythme" class="panel rhythm" aria-labelledby="rhythm-title" hidden>
       <div class="workout-header">
         <div>
           <h2 id="rhythm-title" tabindex="-1">Rhythm Trainer</h2>
-          <p class="muted">Lis la partition, écoute les clics ou frappe le rythme pour vérifier ton placement.</p>
+          <p class="muted">Lis la partition, puis écoute le rythme en clics.</p>
         </div>
         <button type="button" id="rhythm-new" class="secondary">Nouveau rythme</button>
       </div>
@@ -249,31 +247,24 @@
       <div class="rhythm-actions">
         <button type="button" id="rhythm-play" class="primary">Écouter</button>
         <button type="button" id="rhythm-stop" class="secondary" disabled>Arrêter</button>
-        <button type="button" id="rhythm-capture" class="secondary">Reproduire</button>
         <div class="bar-stepper" role="group" aria-label="Nombre de mesures">
           <button type="button" id="rhythm-remove-bar" class="secondary" aria-label="Retirer la dernière mesure">−</button>
           <output id="rhythm-bars" aria-live="polite">2 mesures</output>
           <button type="button" id="rhythm-add-bar" class="secondary" aria-label="Ajouter une mesure">+</button>
         </div>
       </div>
-      <div class="rhythm-tapping">
-        <button type="button" id="rhythm-pad" class="secondary" disabled>Frapper <span class="muted">(espace)</span></button>
-        <div><p id="rhythm-status" class="muted" role="status"></p>
-          <p id="rhythm-tap-count" class="muted"></p><p id="rhythm-result" role="status"></p></div>
-      </div>
+      <p id="rhythm-status" class="muted" role="status"></p>
       <div id="rhythm-score" class="rhythm-score" aria-label="Rythme en 4/4"></div>
-      <p id="rhythm-history" class="muted"></p>
       <details class="player-details">
-        <summary>Réglages de lecture et calibration</summary>
+        <summary>Réglages de lecture</summary>
         <div class="player-settings">
           <label class="instrument-field">De <select id="rhythm-first"></select></label>
           <label class="instrument-field">À <select id="rhythm-last"></select></label>
           <label class="accent-toggle"><input type="checkbox" id="rhythm-loop"> Boucle</label>
           <label class="accent-toggle"><input type="checkbox" id="rhythm-count-in"> Décompte à l’écoute</label>
+          <label class="accent-toggle"><input id="rhythm-cursor" type="checkbox" checked> Curseur de lecture</label>
           <label class="instrument-field">Volume du rythme <input id="rhythm-rhythm-volume" type="range" min="0" max="100" value="80"></label>
-          <label class="instrument-field">Volume de la pulsation <input id="rhythm-pulse-volume" type="range" min="0" max="100" value="28"></label>
-          <button type="button" id="rhythm-calibrate" class="secondary">Calibrer les frappes</button>
-          <p id="rhythm-offset" class="muted"></p>
+          <label class="instrument-field">Volume de la pulsation <input id="rhythm-pulse-volume" type="range" min="0" max="100" value="0"></label>
         </div>
       </details>
     </section>

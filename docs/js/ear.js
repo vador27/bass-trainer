@@ -25,8 +25,8 @@ export function setupEar(container, settings) {
   let done = false;
   let board;
   let resizeBoard = () => {};
-  const player = createPlayer();
-  const responsePlayer = createPlayer();
+  const player = createPlayer({ channel: 'ear' });
+  const responsePlayer = createPlayer({ channel: 'ear' });
   const family = select(Object.entries(FAMILIES).map(([key, [name]]) => [key, name]));
   const level = select([['auto', 'Adaptative'], ...DIFFICULTIES.map((name, index) => [index, name])]);
   const timbre = select(INSTRUMENTS);
@@ -138,7 +138,7 @@ export function setupEar(container, settings) {
   }
 
   function hear(midi) {
-    audition(midi, session.family === 'bass' ? 'bass' : timbre.value).catch(() => {
+    audition(midi, session.family === 'bass' ? 'bass' : timbre.value, .32, 440, 'ear').catch(() => {
       progress.textContent = 'Son indisponible. Vérifie la sortie audio et réessaie.';
     });
   }

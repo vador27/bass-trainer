@@ -1,7 +1,7 @@
 import { BACKUP_LIMIT, dumpBackup, parseBackup, restoreBackup } from './backup.js';
 import { download, readSmallFile } from './download.js';
 import { ORIENTATION_KEY, orientationPreference } from './orientation.js';
-import { button, field, node, select } from './player.js';
+import { button, field, node, select, numberInput } from './player.js';
 
 export function setupPreferences(container, orientationChanged) {
   const status = node('p', '', 'muted');
@@ -14,8 +14,27 @@ export function setupPreferences(container, orientationChanged) {
       status.textContent = 'Orientation enregistrée.';
     } catch { status.textContent = 'Orientation impossible à enregistrer.'; }
   });
+  const general = node('details', '', 'panel lesson-block');
+  function choice(key, options, fallback) {
+    let saved;
+    try { saved = localStorage.getItem('bass-trainer.' + key); } catch {}
+    const control = select(options, options.some(([id]) => id === saved) ? saved : fallback);
+    control.addEventListener('change', () => {
+      try { localStorage.setItem('bass-trainer.' + key, control.value); }
+      catch { status.textContent = 'Stockage indisponible.'; }
+    });
+    return control;
+  }
+  const launch = choice('launch', [['accueil', 'Accueil'], ['apprendre', 'Apprendre'], ['pratiquer', 'Pratiquer'],
+    ['explorer', 'Explorer'], ['entrainement', 'Manche'], ['backing', 'Backing Tracks'], ['last', 'Dernier module']], 'accueil');
+  general.append(node('summary', 'Général'), field('Au démarrage', launch));
+  general.id = 'general-settings';
+  const theme = choice('theme', [['dark', 'Dark Studio'], ['light', 'Light Studio'], ['auto', 'Automatique']], 'dark');
+  theme.id = 'theme-select';
+  theme.addEventListener('change', () => window.dispatchEvent(new CustomEvent('theme-choice', { detail: theme.value })));
+  window.dispatchEvent(new CustomEvent('theme-choice', { detail: theme.value }));
   const display = node('section', '', 'panel lesson-block');
-  display.append(node('h3', 'Affichage'), field('Orientation des manches', orientation),
+  display.append(node('h3', 'Apparence'), field('Thème', theme), field('Orientation des manches', orientation),
     node('p', 'En mode automatique, les manches s’affichent à la verticale sur écran étroit.', 'muted'));
   const backup = node('section', '', 'panel lesson-block');
   const input = node('input');
@@ -62,9 +81,71 @@ export function setupPreferences(container, orientationChanged) {
   pending.append(summary, node('p', 'La fusion conserve les réglages locaux, réunit les favoris et l’historique et garde deux copies d’un projet modifié. Pour une même zone ou famille, elle garde la progression la plus avancée.', 'muted'), options);
   backup.append(node('h3', 'Sauvegarde locale'), node('p', 'Les données restent sur cet appareil. Une sauvegarde permet de les transférer ou de les récupérer si le navigateur les efface.', 'muted'),
     actions, input, pending, confirmation, status);
+  const legacy = button('Exporter les anciens projets du Lab', () => {
+    try {
+      const raw = localStorage.getItem('bass-trainer.projects.v1');
+      if (!raw) return;
+      download('bass-trainer-projets-0.7.json', raw, 'application/json');
+    } catch { status.textContent = 'Stockage inaccessible.'; }
+  });
+  try { if (localStorage.getItem('bass-trainer.projects.v1')) backup.append(legacy); } catch {}
   const help = node('details', '', 'panel lesson-block player-details');
   help.append(node('summary', 'Installer Bass Trainer'),
     node('p', 'Sur iPhone, ouvre Bass Trainer dans Safari, puis utilise Partager → Sur l’écran d’accueil. Sur Android ou ordinateur, utilise Installer dans le menu du navigateur si l’option est proposée.'),
     node('p', 'Ouvre l’application une fois avec Internet et attends le message « Prêt hors ligne » en bas de page.'));
-  container.append(display, backup, help);
+  container.append(general, display, backup, help);
+  help.append(node('p', document.querySelector('footer span:last-child').textContent));
+}
+
+
+import { changeVolume, toggleMute, volumeSetting } from './volume.js';
+import { icon } from './shell.js';
+const labels = { master: 'Volume général', tempo: 'Métronome', rhythm: 'Rhythm Trainer', drums: 'Drums',
+  piano: 'Piano', theory: 'Théorie', ear: 'Ear Training', neck: 'Manche et Music Finder' };
+
+export function volumeControl(key) {
+  const wrap = node('div', '', 'volume-row');
+  const slider = node('input');
+  slider.type = 'range';
+  const percent = numberInput(volumeSetting(key), 0, 100);
+  percent.setAttribute('aria-label', labels[key] + ' en pourcentage');
+  slider.oninput = () => changeVolume(key, slider.value);
+  percent.onchange = () => changeVolume(key, percent.value);
+  wrap.append(field(labels[key], slider), percent, node('span', '%'));
+  const sync = () => { slider.value = percent.value = volumeSetting(key); };
+  window.addEventListener('volume-change', sync);
+  sync();
+  return wrap;
+}
+
+export function setupVolume() {
+  const trigger = document.getElementById('volume-toggle');
+  const popup = document.getElementById('volume-panel');
+  const audio = node('details', '', 'panel lesson-block');
+  const mute = button('Mute', toggleMute);
+  const quick = button('Mute', toggleMute);
+  const sync = () => {
+    const muted = volumeSetting('mute');
+    trigger.replaceChildren(icon(muted || !volumeSetting('master') ? 'muted' : 'volume'));
+    for (const control of [mute, quick]) {
+      control.textContent = muted ? 'Rétablir le son' : 'Couper le son';
+      control.setAttribute('aria-pressed', String(muted));
+    }
+  };
+  sync();
+  window.addEventListener('volume-change', sync);
+  audio.append(node('summary', 'Audio'), ...Object.keys(labels).map(volumeControl), mute);
+  document.getElementById('general-settings').after(audio);
+  popup.append(volumeControl('master'), quick);
+  function open(value) {
+    trigger.setAttribute('aria-expanded', String(value));
+    popup.hidden = !value;
+  }
+  trigger.onclick = () => open(popup.hidden);
+  document.addEventListener('click', event => { if (!popup.contains(event.target) && !trigger.contains(event.target)) open(false); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !popup.hidden) { open(false); trigger.focus(); }
+    if (event.key.toLowerCase() === 'm' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey
+      && !event.target.closest?.('input, select, textarea, [contenteditable]')) toggleMute();
+  });
 }

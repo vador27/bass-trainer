@@ -20,7 +20,7 @@ function practice(value) {
   if (!object(value) || !validSettings(value.settings) || !object(value.profiles) || Object.keys(value.profiles).length > 3000) return;
   const profiles = {};
   for (const [key, profile] of Object.entries(value.profiles)) {
-    if (!/^(?:[45]-(?:drop-d|eb-standard|standard)\/)?[BEADG]{1,5}\/\d{1,2}-\d{1,2}\/(?:mixed|identify|locate)$/.test(key)
+    if (!/^(?:[45]-(?:drop-d|eb-standard|standard)\/)?[BEADG]{1,5}\/\d{1,2}-\d{1,2}\/(?:mixed|identify|locate)(?:\/chromatic)?$/.test(key)
       || !goodResult(profile) || ![0, 1, 2].includes(profile.level) || !goodRecent(profile.recent, 12) || !object(profile.skills)) return;
     if (!Object.entries(profile.skills).every(([id, skill]) => /^(?:all|locate|identify)\/[BEADG]\d{1,2}(?:\+[BEADG]\d{1,2})*$/.test(id)
       && object(skill) && count(skill.misses) && count(skill.debt) && skill.debt <= 8 && typeof skill.label === 'string'

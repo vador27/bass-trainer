@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assessTaps, attackTimes, studyMeasure, studyScore } from '../docs/js/rhythm-study.js';
+import { attackTimes, studyMeasure, studyScore } from '../docs/js/rhythm-study.js';
 import { METERS, meterSpec } from '../docs/js/timeline.js';
 
 test('each rhythm fills its written meter and group, including 7/8 and compound time', () => {
@@ -27,17 +27,4 @@ test('a 7/8 pulse follows 2+2+3, and tied or silent events do not sound', () => 
   assert.deepEqual(attackTimes(score), [0, 1.75]);
   const triplet = studyMeasure('advanced', '2/4', () => .7);
   assert.deepEqual(triplet.slice(0, 3).map(event => [event.ticks, event.triplet]), [[160, true], [160, true], [160, true]]);
-});
-
-test('tap assessment maximizes pairings before minimizing error and compensates latency', () => {
-  const stats = assessTaps([0, .2, .4, 1], [-.01, .14, .37, .72], .13, .04);
-  assert.equal(stats.matched, 3);
-  assert.equal(stats.missing, 1);
-  assert.equal(stats.extra, 1);
-  assert.ok(stats.bias < 0);
-  assert.ok(Math.abs(stats.absolute - .073333333333) < .001);
-  assert.deepEqual(assessTaps([0, .1], [.06], .07), {
-    matched: 1, extra: 0, missing: 1, bias: -.04000000000000001, absolute: .04000000000000001, spread: null,
-  });
-  assert.equal(assessTaps([0, .5], [], .06).missing, 2);
 });

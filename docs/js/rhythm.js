@@ -1,15 +1,14 @@
 import { clampBpm } from './metronome.js';
-import { audibleTime, claimAudio, createTransport, openAudio, releaseAudio, scheduleClick } from './audio.js';
+import { createTransport } from './audio.js';
 import { RHYTHM_GLYPHS } from './notation-glyphs.js';
-import { RHYTHM_HISTORY } from './backup.js';
-import { assessTaps, attackTimes, studyMeasure, studyScore } from './rhythm-study.js';
-import { METERS, meterSpec, ticksToSeconds } from './timeline.js';
+import { studyMeasure, studyScore } from './rhythm-study.js';
+import { METERS, meterSpec } from './timeline.js';
 
 // Sixteen units per 4/4 bar. Negative values mark rests.
 const BEAT = 4;
 const BAR = 4 * BEAT;
 const DEFAULT_MEASURES = 2;
-export const MAX_MEASURES = 8;
+export const MAX_MEASURES = 16;
 const COMMON = [[4], [4], [-4], [8]];
 const EIGHTHS = [[2, 2], [-2, 2], [2, -2]];
 const SIXTEENTHS = [[1, 1, 2], [2, 1, 1], [1, 1, 1, 1], [-1, 1, 2], [3, 1], [1, 3]];
@@ -206,39 +205,15 @@ export function setupRhythm(onStart) {
   const status = get('status');
   const addBar = get('add-bar');
   const removeBar = get('remove-bar');
-  const capture = get('capture');
-  const pad = get('pad');
-  const tapping = pad.parentElement;
-  const result = get('result');
-  const offsetText = get('offset');
-  const history = get('history');
-  const sounds = new Set();
+  const cursor = get('cursor');
   let measures = [];
   let canvases = [];
   let lastPaint = -1;
   let lastEvent = -1;
-  let recording;
-  let recordingFrame;
-  let offset = 0;
-  try { offset = Math.max(-.3, Math.min(.3, Number(localStorage.getItem('bass-trainer.rhythm-offset')) || 0)); } catch {}
-  const millisecond = seconds => Math.round(seconds * 1000) + ' ms';
   const bpm = () => clampBpm(input.valueAsNumber || 80);
   const first = () => Number(firstBar.value) || 0;
   const last = () => Number(lastBar.value) || 0;
   const range = () => measures.slice(first(), last() + 1);
-  const updateOffset = () => { offsetText.textContent = 'Décalage compensé : ' + millisecond(offset); };
-  function readAttempts() {
-    try {
-      const value = JSON.parse(localStorage.getItem(RHYTHM_HISTORY));
-      return Array.isArray(value) ? value : [];
-    } catch { return []; }
-  }
-  function showAttempts(rows = readAttempts()) {
-    const items = rows.filter(row => row?.meter === meter.value && row.level === level.value
-      && Number.isFinite(row.matched) && Number.isFinite(row.missing)).slice(-5);
-    history.textContent = items.length ? 'Dernières reproductions · ' + items.map(row => row.matched + '/' + (row.matched + row.missing)).join(' · ') : '';
-  }
-
   function render(activeBar = -1, activeEvent = -1, force = false) {
     if (!force && activeBar === lastPaint && activeEvent === lastEvent) return;
     const info = meterSpec(meter.value);
@@ -256,7 +231,7 @@ export function setupRhythm(onStart) {
     lastEvent = activeEvent;
   }
 
-  const transport = createTransport({
+  const transport = createTransport({ channel: 'rhythm',
     onState(state) {
       play.disabled = state === 'loading';
       play.textContent = state === 'playing' ? 'Pause' : state === 'paused' ? 'Reprendre' : 'Écouter';
@@ -264,7 +239,7 @@ export function setupRhythm(onStart) {
       if (state === 'idle') render();
     },
     onTick(tick) {
-      if (transport.state === 'idle') return;
+      if (transport.state === 'idle' || !cursor.checked) return;
       const { total } = meterSpec(meter.value);
       const bar = Math.floor(tick / total) + first();
       render(bar, measures[bar]?.findLastIndex(event => event.start <= tick % total) ?? -1);
@@ -279,6 +254,11 @@ export function setupRhythm(onStart) {
   }
 
   function createMeasure() {
+    if (level.value === 'intermediate' && meter.value === '4/4' && Math.random() > .7) {
+      return [720, 240, 480, 480].map((ticks, index) => ({
+        ticks, start: [0, 720, 960, 1440][index], rest: false, group: index,
+      }));
+    }
     if (level.value === 'beginner' && ['3/4', '4/4'].includes(meter.value) && Math.random() > .92) {
       return [{ start: 0, ticks: meterSpec(meter.value).total, rest: false, group: 0 }];
     }
@@ -321,127 +301,13 @@ export function setupRhythm(onStart) {
     get('bars').textContent = measures.length + (measures.length === 1 ? ' mesure' : ' mesures');
     addBar.disabled = measures.length >= MAX_MEASURES;
     removeBar.disabled = measures.length <= 1;
-    status.textContent = result.textContent = '';
+    status.textContent = '';
     render(-1, -1, true);
     setPlayback();
-    showAttempts();
+    saveOptions();
   }
 
-  function stopRecording() {
-    if (!recording) return;
-    recording = undefined;
-    releaseAudio(stopRecording);
-    cancelAnimationFrame(recordingFrame);
-    for (const source of sounds) {
-      try { source.stop(); } catch {}
-    }
-    sounds.clear();
-    pad.disabled = true;
-    tapping.classList.remove('recording');
-    capture.textContent = 'Reproduire';
-    get('calibrate').disabled = false;
-    status.textContent = '';
-    render();
-  }
-
-  function tap() {
-    const current = recording;
-    if (!current?.audio || current.taps.length >= 512) return;
-    const when = audibleTime(current.audio) - current.start;
-    if (when < -.25) return;
-    current.taps.push(when);
-    get('tap-count').textContent = current.taps.length + (current.taps.length === 1 ? ' frappe' : ' frappes');
-  }
-
-  function finish(current) {
-    const taps = current.taps;
-    stopRecording();
-    if (current.calibrate) {
-      const values = taps.map(time => time - Math.round(time / .6) * .6).filter(value => Math.abs(value) <= .25)
-        .sort((a, b) => a - b);
-      if (values.length < 5) {
-        result.textContent = 'Calibration incomplète. Frappe au moins cinq fois en même temps que les clics.';
-        return;
-      }
-      offset = (values[Math.floor((values.length - 1) / 2)] + values[Math.floor(values.length / 2)]) / 2;
-      try { localStorage.setItem('bass-trainer.rhythm-offset', offset); } catch {}
-      updateOffset();
-      result.textContent = 'Calibration enregistrée.';
-      return;
-    }
-    const times = attackTimes(current.score);
-    const gaps = times.slice(1).map((time, index) => time - times[index]);
-    const tolerance = Math.min(.15, .45 * Math.min(60 / current.score.bpm, ...gaps));
-    const stats = assessTaps(times, taps, tolerance, offset);
-    const attempts = [...readAttempts().slice(-99), { at: Date.now(), meter: meter.value, level: level.value,
-      matched: stats.matched, missing: stats.missing, extra: stats.extra, absolute: stats.absolute }];
-    try { localStorage.setItem(RHYTHM_HISTORY, JSON.stringify(attempts)); } catch {}
-    showAttempts(attempts);
-    const drift = stats.bias === null ? '' : ' Décalage moyen : ' + millisecond(Math.abs(stats.bias))
-      + (stats.bias < -.005 ? ' en avance.' : stats.bias > .005 ? ' en retard.' : '.');
-    const variation = stats.spread === null ? '' : ' Variabilité : ' + millisecond(stats.spread) + '.';
-    result.textContent = stats.matched + '/' + times.length + ' attaques bien placées · '
-      + stats.missing + ' manquantes · ' + stats.extra + ' en trop. '
-      + (stats.absolute === null ? '' : 'Écart moyen : ' + millisecond(stats.absolute) + '.') + drift + variation;
-  }
-
-  async function record(calibrate = false) {
-    if (recording) return stopRecording();
-    result.textContent = '';
-    get('tap-count').textContent = '';
-    claimAudio(stopRecording);
-    onStart();
-    const current = { calibrate, taps: [], score: studyScore(range(), meter.value, bpm()) };
-    recording = current;
-    tapping.classList.add('recording');
-    get('calibrate').disabled = true;
-    capture.textContent = 'Annuler';
-    status.textContent = calibrate ? 'Frappe en même temps que chaque clic.' : 'Écoute le décompte, puis reproduis le rythme.';
-    try {
-      const audio = await openAudio();
-      if (recording !== current) return;
-      const { total, beats } = meterSpec(meter.value);
-      const toSeconds = ticks => ticksToSeconds(ticks, current.score.bpm);
-      const firstClick = audio.currentTime + (calibrate ? .4 : .1);
-      current.audio = audio;
-      current.start = firstClick + (calibrate ? 0 : toSeconds(total));
-      const gain = Number(get('pulse-volume').value) / 100;
-      const clicks = calibrate ? Array.from({ length: 8 }, (_, index) => index * .6)
-        : [...beats.map(toSeconds), ...Array.from({ length: current.score.bars }, (_, bar) =>
-          beats.map(beat => toSeconds((bar + 1) * total + beat))).flat()];
-      for (const [index, time] of clicks.entries()) {
-        const count = !calibrate && index < beats.length;
-        if (calibrate || count || gain > 0) sounds.add(scheduleClick(audio, firstClick + time,
-          index % beats.length ? 760 : 1050, calibrate || count ? .2 : gain * .28));
-      }
-      pad.disabled = false;
-      const duration = calibrate ? 4.6 : toSeconds(current.score.length) + .2;
-      function followRecording() {
-        if (recording !== current) return;
-        const elapsed = audibleTime(audio) - current.start;
-        if (elapsed >= duration) return finish(current);
-        if (!calibrate && elapsed >= 0) {
-          const bar = Math.min(last(), first() + Math.floor(elapsed / toSeconds(total)));
-          if (bar !== lastPaint) {
-            status.textContent = 'À toi · Mesure ' + (bar + 1);
-            render(bar);
-          }
-        }
-        recordingFrame = requestAnimationFrame(followRecording);
-      }
-      recordingFrame = requestAnimationFrame(followRecording);
-    } catch {
-      if (recording === current) {
-        stopRecording();
-        status.textContent = 'Son indisponible. Vérifie la sortie audio et réessaie.';
-      }
-    }
-  }
-
-  function stop() {
-    stopRecording();
-    transport.stop();
-  }
+  function stop() { transport.stop(); }
 
   function newRhythm() {
     stop();
@@ -461,16 +327,7 @@ export function setupRhythm(onStart) {
     catch { status.textContent = 'Son indisponible. Vérifie la sortie audio et réessaie.'; }
   });
   get('stop').addEventListener('click', () => transport.stop());
-  capture.addEventListener('click', () => record());
-  get('calibrate').addEventListener('click', () => record(true));
-  pad.addEventListener('pointerdown', event => { if (event.isPrimary && event.button === 0) tap(); });
-  pad.addEventListener('click', event => { if (event.detail === 0) tap(); });
-  document.addEventListener('keydown', event => {
-    if (!recording || !['Space', ' '].includes(event.code || event.key) || event.repeat
-      || event.target.closest?.('input, select, summary, textarea, a, [contenteditable]')) return;
-    event.preventDefault();
-    tap();
-  });
+  cursor.onchange = () => render();
   get('new').addEventListener('click', newRhythm);
   addBar.addEventListener('click', () => {
     stop();
@@ -485,12 +342,10 @@ export function setupRhythm(onStart) {
   });
   for (const control of [level, meter]) control.addEventListener('change', newRhythm);
   input.addEventListener('change', () => {
-    stopRecording();
     input.value = bpm();
     transport.setTempo(bpm()).catch(() => stop());
   });
   for (const control of [firstBar, lastBar]) control.addEventListener('change', () => {
-    stopRecording();
     if (first() > last()) (control === firstBar ? lastBar : firstBar).value = control.value;
     setPlayback();
   });
@@ -501,8 +356,30 @@ export function setupRhythm(onStart) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('studio-theme', () => render(lastPaint, lastEvent, true));
   meter.replaceChildren(...Object.keys(METERS).map(value => new Option(value, value)));
+  const key = 'bass-trainer.rhythm-options';
+  function saveOptions() {
+    const values = { level: level.value, meter: meter.value, bpm: bpm(), bars: measures.length,
+      loop: loop.checked, count: countIn.checked, cursor: cursor.checked,
+      rhythm: get('rhythm-volume').value, pulse: get('pulse-volume').value };
+    try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
+  }
   meter.value = '4/4';
-  updateOffset();
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && Object.hasOwn(METERS, saved.meter) && Object.hasOwn(LEVELS, saved.level)
+      && Number.isInteger(saved.bars) && saved.bars >= 1 && saved.bars <= MAX_MEASURES) {
+      level.value = saved.level;
+      meter.value = saved.meter;
+      input.value = saved.bpm;
+      loop.checked = saved.loop;
+      countIn.checked = saved.count;
+      cursor.checked = saved.cursor;
+      get('rhythm-volume').value = saved.rhythm;
+      get('pulse-volume').value = saved.pulse;
+      measures = Array(saved.bars).fill(null);
+    }
+  } catch {}
+  document.getElementById('rythme').addEventListener('change', saveOptions);
   newRhythm();
   return { stop };
 }

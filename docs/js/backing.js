@@ -9,7 +9,7 @@ import { chordContext, PRESETS, projectFile, projectScore } from './project.js';
 import { METERS, meterSpec } from './timeline.js';
 import { instrumentStrings } from './trainer.js';
 
-export function setupBacking(container, library, instrument) {
+export function setupBacking(container, instrument) {
   let project;
   let selectedChord = -2;
   let board;
@@ -21,7 +21,6 @@ export function setupBacking(container, library, instrument) {
   const visual = node('details', '', 'player-details');
   const player = createPlayer({ tracks: true, loopDefault: true, onTick: mark,
     onTrackChange(id, change) { Object.assign(project.tracks.find(track => track.id === id), change); } });
-  const source = select([['', 'Progression proposée']]);
   const style = select(Object.keys(BACKING_STYLES).map(value => [value, value]), 'Pop-punk');
   const tonic = select(ROOTS.map(value => [value, value]), 'E');
   const bpm = numberInput(155, 30, 300);
@@ -35,7 +34,7 @@ export function setupBacking(container, library, instrument) {
   const drums = checkbox(true);
   const fills = checkbox(true);
   const fields = node('div', '', 'field-grid');
-  fields.append(field('Style', style), field('Source des accords', source), field('Tonic', tonic), field('Signature', meter),
+  fields.append(field('Style', style), field('Tonic', tonic), field('Signature', meter),
     field('Tempo (BPM)', bpm), field('Mesures', bars), field('Progression', preset));
   const advanced = node('details', '', 'player-details');
   const mix = node('div', '', 'field-grid');
@@ -49,8 +48,7 @@ export function setupBacking(container, library, instrument) {
     button('Générer l’accompagnement', () => generate(true), true), status);
   const playback = node('section', '', 'panel lesson-block');
   const actions = node('div', '', 'actions');
-  actions.append(button('Enregistrer et ouvrir dans le Lab', () => library.addProject(project)),
-    button('Exporter en MIDI', () => {
+  actions.append(button('Exporter en MIDI', () => {
       const score = projectScore(project);
       download('backing-track.mid', midiFile({ ...score, tracks: score.tracks.filter(track => !track.mute) }), 'audio/midi');
     }),
@@ -97,12 +95,10 @@ export function setupBacking(container, library, instrument) {
 
   function generate(explicit) {
     try {
-      const base = library.projects().find(entry => entry.id === source.value);
-      if (base && !base.chords.length) throw new Error('Ce projet ne contient pas encore d’accords.');
       const number = (input, fallback) => Math.max(Number(input.min), Math.min(Number(input.max), input.valueAsNumber || fallback));
       project = backingProject({ style: style.value, instrument: instrument(), tonic: tonic.value, bpm: number(bpm, 155),
         meter: meter.value, bars: number(bars, 4), preset: preset.value, fills: fills.checked, intensity: number(intensity, 80) / 100,
-        density: Number(density.value), bass: bass.checked, harmony: harmony.checked, drums: drums.checked, source: base });
+        density: Number(density.value), bass: bass.checked, harmony: harmony.checked, drums: drums.checked });
       selectedChord = -2;
       neck.replaceChildren();
       neckLayout = undefined;
@@ -114,10 +110,6 @@ export function setupBacking(container, library, instrument) {
     } catch (error) { status.textContent = error.message; }
   }
 
-  function setSource() {
-    for (const control of [tonic, bpm, meter, bars, preset]) control.disabled = Boolean(source.value);
-  }
-  source.addEventListener('change', setSource);
   style.addEventListener('change', () => {
     bpm.value = BACKING_STYLES[style.value];
     if (style.value === 'Blues') preset.value = 'Blues 12 mesures';
@@ -126,10 +118,6 @@ export function setupBacking(container, library, instrument) {
 
   return { show(route) {
     if (route !== 'backing') return player.stop();
-    const previous = source.value;
-    source.replaceChildren(new Option('Progression proposée', ''), ...library.projects().map(item => new Option(item.name, item.id)));
-    source.value = [...source.options].some(option => option.value === previous) ? previous : '';
-    setSource();
     if (!project) generate(false);
     if (visual.open) paintChord();
   } };

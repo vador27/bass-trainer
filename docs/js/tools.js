@@ -8,11 +8,8 @@ import { CIRCLE, chordCandidates, diatonicChords, intervalBetween, keyCandidates
 import { instrumentStrings, TUNINGS } from './trainer.js';
 import { tuner } from './tuner.js';
 
-const TABS = [
-  ['accordeur', 'Accordeur'], ['gammes', 'Scale Finder'], ['accords', 'Chord Finder'], ['analyse', 'Chord Analyzer'],
-  ['tonalites', 'Key Finder'], ['transposer', 'Transposition'], ['cycle', 'Cycle des quintes'],
-  ['intervalles', 'Interval Calculator'], ['manche', 'Fretboard Explorer'], ['tempo', 'Tap Tempo'],
-];
+const TABS = [['accordeur', 'Accordeur'], ['gammes', 'Scale Finder'], ['accords', 'Chord Finder'],
+  ['tonalites', 'Key Finder'], ['transposer', 'Transposition']];
 const asList = text => text.trim().split(/[\s,;|–]+/u).filter(Boolean);
 const pitchLabels = values => values.length ? values.map(pitch => ROOTS[pitch]).join(' ') : '—';
 const message = (root, text) => root.replaceChildren(node('p', text, 'muted'));
@@ -85,7 +82,7 @@ export function setupTools(container, settings) {
         if (!matching.length) return message(output, 'Aucun accord du catalogue ne contient toutes ces notes.');
         renderList(output, matching.slice(0, 10).map(candidate => {
           const item = node('div');
-          item.append(link(candidate.symbol + ' · ' + candidate.name, 'outils/analyse/' + encodeURIComponent(candidate.symbol)),
+          item.append(node('strong', candidate.symbol + ' · ' + candidate.name),
             node('p', 'Notes omises : ' + pitchLabels(candidate.missing), 'muted'));
           return item;
         }));
@@ -119,42 +116,6 @@ export function setupTools(container, settings) {
       fretboard(piano, settings, cell => add(midiName(cell.midi)), cell => ({ enabled: true, label: midiName(cell.midi) }));
       root.insertBefore(piano, output);
     }
-    calculate();
-  }
-
-  function analyze(detail) {
-    const root = shell('Chord Analyzer');
-    const input = textInput(detail || 'Em7');
-    const output = node('div');
-    let player;
-    function calculate() {
-      player?.stop();
-      const chord = parseChord(input.value);
-      if (!chord) return message(output, 'Symbole non reconnu. Exemples : E, Em7, Dsus4, G7, C/E, B♭maj7.');
-      output.replaceChildren(node('h4', chord.symbol + ' · ' + chord.type.label),
-        node('p', 'Root : ' + chord.root.name + ' · Basse : ' + chord.bass.name + ' · '
-          + chord.tones.map(tone => tone.degree + ' ' + tone.name).join(' · ')));
-      const notes = chordVoicing(chord);
-      player = createPlayer();
-      const play = together => {
-        player.setScore(phraseScore(notes, { instrument: 'keys', together, step: together ? 960 : 240 }));
-        player.root.querySelector('.primary').click();
-      };
-      const actions = node('div', '', 'actions');
-      actions.append(button('Écouter l’accord', () => play(true), true), button('Écouter l’Arpeggio', () => play(false)));
-      output.append(actions, player.root);
-      const view = node('details', '', 'player-details');
-      view.append(node('summary', 'Voir sur le manche'));
-      fretboard(view, settings, cell => audition(cell.midi).catch(() => {}), cell => {
-        const context = chordContext({ tonic: ROOTS[chord.root.pitch], scale: 'major' }, chord, cell.midi);
-        return { enabled: true, mark: context.mark === 'root' ? 'root' : context.mark === 'chord' ? 'note' : '',
-          text: context.chordDegree === '–' ? '' : context.chordDegree, label: midiName(cell.midi) + ' · ' + context.chordDegree };
-      });
-      output.append(view);
-    }
-    root.append(field('Symbole', input), button('Analyser', calculate, true), output);
-    input.addEventListener('keydown', event => { if (event.key === 'Enter') calculate(); });
-    cleanup = () => player?.stop();
     calculate();
   }
 
@@ -197,111 +158,6 @@ export function setupTools(container, settings) {
     calculate();
   }
 
-  function circle() {
-    const root = shell('Cycle des quintes');
-    const grid = node('div', '', 'circle-keys');
-    const output = node('div');
-    const player = createPlayer();
-    const controls = CIRCLE.map(([major, minor], index) => button(major + ' / ' + minor + 'm', () => show(index)));
-    grid.append(...controls);
-    root.append(grid, output, player.root);
-    cleanup = player.stop;
-    function show(index) {
-      const [major, minor, count] = CIRCLE[index];
-      for (const [position, control] of controls.entries()) control.setAttribute('aria-pressed', String(index === position));
-      const signature = !count ? 'Aucune altération' : Math.abs(count) + (count > 0 ? ' dièse' : ' bémol') + (Math.abs(count) === 1 ? '' : 's');
-      const note = parsePitch(major).pitch;
-      player.setScore(phraseScore(SCALES.major.steps.map(step => 48 + note + step), { instrument: 'keys', step: 240 }));
-      output.replaceChildren(node('h4', major + ' Major / ' + minor + ' Natural Minor'), node('p', signature),
-        node('p', 'Accords de ' + major + ' Major : ' + diatonicChords(major).join(' · ')),
-        node('p', 'Accords de ' + minor + ' Natural Minor : ' + diatonicChords(minor, true).join(' · ')),
-        scaleLink('Voir ' + major + ' Major', note, 'major'), document.createTextNode(' · '),
-        scaleLink('Voir ' + minor + ' Natural Minor', parsePitch(minor).pitch, 'minor'));
-    }
-    show(0);
-  }
-
-  function interval() {
-    const root = shell('Interval Calculator');
-    const first = textInput('C3');
-    const second = textInput('F♯3');
-    const step = numberInput(6, 0, 36);
-    const degree = numberInput(4, 1, 22);
-    const output = node('div');
-    output.setAttribute('role', 'status');
-    function result(generate = false) {
-      const left = parsePitch(first.value);
-      if (generate && left) {
-        const degrees = degree.valueAsNumber;
-        const tones = step.valueAsNumber;
-        if (!Number.isInteger(degrees) || !Number.isInteger(tones) || degrees < 1 || degrees > 22 || tones < 0 || tones > 36) {
-          return message(output, 'Entre une taille et un nombre de demi-tons dans les plages indiquées.');
-        }
-        try { second.value = transposePitch(left, tones, degrees); }
-        catch (error) { return message(output, error.message); }
-      }
-      const right = parsePitch(second.value);
-      if (!left || !right || (left.midi === null) !== (right.midi === null)) return message(output, 'Entre deux notes avec leurs octaves, ou deux notes sans octave.');
-      const item = intervalBetween(left, right);
-      output.replaceChildren(node('p', item.name + ' · ' + item.semitones + ' demi-tons · ' + item.direction),
-        node('p', 'Renversement : ' + item.inversion, 'muted'));
-      const view = node('details', '', 'player-details');
-      view.append(node('summary', 'Positions sur le manche'));
-      fretboard(view, settings, cell => audition(cell.midi).catch(() => {}), cell => {
-        const target = [left, right].find(note => note.midi === null ? note.pitch === cell.note : note.midi === cell.midi);
-        return { enabled: !!target, mark: target === left ? 'root' : target ? 'note' : '', text: target?.name, label: midiName(cell.midi) };
-      }, 24);
-      output.append(view);
-    }
-    const controls = node('div', '', 'field-grid');
-    controls.append(field('Note de départ', first), field('Deuxième note', second), field('Taille écrite', degree), field('Demi-tons', step));
-    const actions = node('div', '', 'actions');
-    actions.append(button('Comparer les notes', () => result(), true), button('Construire la deuxième note', () => result(true)));
-    root.append(controls, actions, output);
-    result();
-  }
-
-  function explorer() {
-    const root = shell('Fretboard Explorer');
-    const strings = select([[4, '4 cordes'], [5, '5 cordes']], settings().stringCount);
-    const tuning = select(Object.entries(TUNINGS).map(([id, value]) => [id, value.label]), settings().tuning);
-    const tonic = select(ROOTS.map(key => [key, key]), 'E');
-    const scale = select(Object.entries(SCALES).map(([id, value]) => [id, value.name]));
-    const chord = textInput('Em');
-    const labels = select([['notes', 'Notes'], ['scale', 'Scale Degrees'], ['chord', 'Chord Tones']]);
-    const result = node('p', 'Touche une case pour écouter sa note.', 'muted');
-    result.setAttribute('role', 'status');
-    const controls = node('div', '', 'field-grid');
-    controls.append(field('Basse', strings), field('Accordage', tuning), field('Tonic', tonic), field('Scale', scale),
-      field('Accord', chord), field('Afficher', labels));
-    root.append(controls, result);
-    let origin;
-    let latest;
-    let context;
-    function refresh() { context = { tonic: tonic.value, scale: scale.value, chord: parseChord(chord.value) }; }
-    refresh();
-    const board = fretboard(root, () => ({ stringCount: Number(strings.value), tuning: tuning.value }), cell => {
-      origin ??= cell;
-      latest = cell;
-      const model = chordContext(context, context.chord, cell.midi);
-      result.textContent = midiName(cell.midi) + ' · Interval depuis ' + midiName(origin.midi) + ' : '
-        + Math.abs(cell.midi - origin.midi) + ' demi-tons · Degré de gamme ' + model.keyDegree + ' · Degré d’accord ' + model.chordDegree;
-      audition(cell.midi).catch(() => {});
-      board.paint();
-    }, cell => {
-      const model = chordContext(context, context.chord, cell.midi);
-      const display = labels.value;
-      const degree = display === 'scale' ? model.keyDegree : model.chordDegree;
-      const mark = cell.id === latest?.id ? 'selected' : display === 'chord' && model.mark === 'root' ? 'root'
-        : display === 'chord' && model.mark === 'chord' ? 'note' : '';
-      return { enabled: true, mark, text: display === 'notes' ? ROOTS[cell.note] : ['chromatique', '–'].includes(degree) ? '' : degree,
-        label: midiName(cell.midi) + ' · ' + model.keyDegree };
-    }, 24);
-    for (const control of [tonic, scale, chord, labels]) control.addEventListener('change', () => { refresh(); board.paint(); });
-    for (const control of [strings, tuning]) control.addEventListener('change', () => { origin = latest = undefined; board.build(); });
-    root.insertBefore(button('Réinitialiser l’Interval', () => { origin = latest = undefined; board.paint(); result.textContent = 'Touche une case pour établir la nouvelle référence.'; }), result.nextSibling);
-  }
-
   function show(page, detail, parameter) {
     const next = page === 'outils' ? detail && TABS.some(([id]) => id === detail) ? detail : 'accordeur' : undefined;
     const identity = (next ?? '') + '/' + (parameter ?? '');
@@ -316,15 +172,7 @@ export function setupTools(container, settings) {
       panel.replaceChildren(tool.root);
       cleanup = tool.stop;
     } else if (['gammes', 'accords', 'tonalites'].includes(next)) notesTool(next);
-    else if (next === 'analyse') {
-      let symbol;
-      try { symbol = parameter && decodeURIComponent(parameter); } catch {}
-      analyze(symbol);
-    } else if (next === 'transposer') transpose();
-    else if (next === 'cycle') circle();
-    else if (next === 'intervalles') interval();
-    else if (next === 'manche') explorer();
-    else shell('Tap Tempo').append(link('Ouvrir le métronome et utiliser Tap Tempo', 'tempo'));
+    else transpose();
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden && navigation.value === 'accordeur') cleanup(); });

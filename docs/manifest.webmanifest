@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Bass Trainer",
+  "short_name": "Bass Trainer",
+  "description": "Entraînement du manche de basse quatre et cinq cordes",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141718",
+  "theme_color": "#141718",
+  "icons": [
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

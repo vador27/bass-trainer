@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141718">
+  <meta name="description" content="Travaille les notes du manche sur une basse à quatre ou cinq cordes.">
+  <title>Bass Trainer</title>
+  <link rel="icon" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/styles/app.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="app-header">
+      <h1>Bass Trainer</h1>
+      <nav aria-label="Sections" class="section-nav">
+        <a href="#entrainement" data-view="entrainement" aria-current="page">Manche</a>
+        <a href="#scales" data-view="scales">Visuels</a>
+        <a href="#theorie" data-view="theorie">Théorie</a>
+        <a href="#rythme" data-view="rythme">Rythme</a>
+        <a href="#tempo" data-view="tempo">Tempo</a>
+      </nav>
+    </header>
+
+    <div class="neck-layout" id="neck-layout">
+      <details id="setup-area" class="setup-area panel" open>
+      <summary class="setup-summary">Instrument <span class="muted" id="setup-summary-copy"></span></summary>
+      <section class="instrument-bar" aria-label="Instrument">
+        <div class="instrument-field">
+          <label for="string-count">Basse</label>
+          <select id="string-count">
+            <option value="4">4 cordes</option>
+            <option value="5">5 cordes</option>
+          </select>
+        </div>
+        <div class="instrument-field">
+          <label for="tuning">Accordage</label>
+          <select id="tuning"></select>
+        </div>
+        <p id="tuning-summary" class="tuning-summary" aria-live="polite"></p>
+      </section>
+      <details class="settings" id="zone-settings">
+        <summary>Zone de travail <span class="muted" id="zone-summary"></span></summary>
+        <form id="settings">
+          <fieldset>
+            <legend>Cordes actives</legend>
+            <div id="strings" class="string-options"></div>
+          </fieldset>
+          <div class="range">
+            <label for="min-fret">Première case</label>
+            <label for="max-fret">Dernière case</label>
+            <select id="min-fret" name="min"></select>
+            <select id="max-fret" name="max"></select>
+          </div>
+          <button type="submit" class="secondary">Appliquer</button>
+          <p id="settings-error" role="alert"></p>
+        </form>
+      </details>
+      </details>
+      <button type="button" id="orientation-toggle" class="secondary" aria-label="Orientation verticale des manches" aria-pressed="false">Vertical</button>
+    </div>
+
+    <div id="entrainement" class="workspace">
+      <section class="panel workout" aria-labelledby="mode-title">
+        <div class="workout-header">
+          <h2 id="mode-title" tabindex="-1">Manche</h2>
+          <div id="mode-selector" class="segmented" role="group" aria-label="Mode d’exercice">
+            <button type="button" data-mode="identify" aria-pressed="false">Identifier</button>
+            <button type="button" data-mode="locate" aria-pressed="false">Localiser</button>
+            <button type="button" data-mode="mixed" aria-pressed="false">Mixte</button>
+          </div>
+        </div>
+
+        <section class="question" aria-labelledby="prompt">
+          <p id="level" class="eyebrow"></p>
+          <h3 id="prompt" tabindex="-1"></h3>
+          <p id="instructions" class="muted"></p>
+        </section>
+        <div class="neck-scroll" id="neck-scroll" role="region" aria-label="Manche, défilement horizontal">
+          <div id="neck" class="neck" role="group" aria-label="Manche"></div>
+        </div>
+        <p class="neck-hint muted">0 = corde à vide<span id="scroll-hint" hidden> · Fais défiler pour voir les autres cases</span></p>
+        <div id="note-choices" class="note-choices" role="group" aria-label="Choix de notes" hidden></div>
+        <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+        <div class="actions">
+          <button type="button" id="reveal" class="secondary">Afficher la réponse</button>
+          <button type="button" id="check" class="primary" hidden>Valider</button>
+          <button type="button" id="next" class="primary" hidden>Question suivante <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="Progression et réglages">
+        <section class="panel progress" aria-labelledby="progress-title">
+          <h2 id="progress-title">Précision</h2>
+          <p class="score" id="session-score">—</p>
+          <p class="score-caption muted" id="session-count">Aucune réponse dans cette session</p>
+          <button type="button" id="reset-session" class="secondary reset-session">Nouvelle session</button>
+          <div class="history">
+            <p id="history-score" class="muted"></p>
+            <h3>Erreurs récurrentes</h3>
+            <ul id="weak-spots"></ul>
+            <p id="weak-empty" class="muted">Aucune position à revoir pour l’instant.</p>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <section id="scales" class="practice panel" aria-labelledby="practice-title" hidden>
+      <div class="practice-header">
+        <h2 id="practice-title" tabindex="-1">Scales &amp; Shapes</h2>
+        <div class="segmented practice-modes" role="group" aria-label="Visualiseur">
+          <button type="button" data-practice="scales" aria-pressed="true">Scale Explorer</button>
+          <button type="button" data-practice="intervals" aria-pressed="false">Intervals</button>
+          <button type="button" data-practice="boxes" aria-pressed="false">Box Patterns</button>
+          <button type="button" data-practice="arpeggios" aria-pressed="false">Arpeggios</button>
+        </div>
+      </div>
+
+      <div class="practice-controls">
+        <label class="instrument-field" id="practice-root-field">Root
+          <select id="practice-root"></select>
+        </label>
+        <label class="instrument-field" id="practice-scale-field">Scale
+          <select id="practice-scale"></select>
+        </label>
+        <label class="instrument-field" id="practice-interval-field" hidden>Interval
+          <select id="practice-interval"></select>
+        </label>
+        <label class="instrument-field" id="practice-placement-field" hidden>Cordes à afficher
+          <select id="practice-placement">
+            <option value="any">Toute corde active</option>
+            <option value="same">Même corde</option>
+            <option value="different">Autre corde</option>
+          </select>
+        </label>
+        <label class="instrument-field" id="practice-triad-field" hidden>Triad
+          <select id="practice-triad"></select>
+        </label>
+        <label class="instrument-field" id="practice-box-field" hidden>Position
+          <select id="practice-box"></select>
+        </label>
+        <label class="accent-toggle" id="practice-box-full-field" hidden>
+          <input type="checkbox" id="practice-box-full"> Afficher toute la zone
+        </label>
+        <label class="instrument-field" id="practice-origin-field" hidden>Position de la Root
+          <select id="practice-origin"></select>
+        </label>
+        <label class="instrument-field" id="practice-label-field">Repères
+          <select id="practice-label">
+            <option value="note">Notes</option>
+            <option value="degree">Scale Degrees</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="practice-question">
+        <h3 id="practice-prompt" tabindex="-1"></h3>
+        <p class="muted" id="practice-instructions"></p>
+        <ul class="tone-list" id="practice-tones" aria-label="Notes et degrés"></ul>
+      </div>
+      <div class="neck-scroll" id="practice-scroll" role="region" aria-label="Manche, défilement horizontal">
+        <div id="practice-neck" class="neck" role="group" aria-label="Manche"></div>
+      </div>
+      <p class="neck-hint muted">0 = corde à vide<span id="practice-scroll-hint" hidden> · Fais défiler pour voir les autres cases</span></p>
+    </section>
+
+    <section id="theorie" class="theory" aria-labelledby="theory-title" hidden>
+      <h2 id="theory-title" tabindex="-1">Théorie</h2>
+      <section class="panel flashcards" aria-labelledby="cards-title">
+        <div class="workout-header">
+          <h3 id="cards-title">Cartes mémo</h3>
+          <p id="cards-score" class="muted"></p>
+        </div>
+        <p id="cards-question" tabindex="-1"></p>
+        <p id="cards-answer" role="status" hidden></p>
+        <div class="actions">
+          <button type="button" id="cards-reveal" class="primary">Voir la réponse</button>
+          <button type="button" id="cards-review" class="secondary" hidden>À revoir</button>
+          <button type="button" id="cards-known" class="primary" hidden>Je savais</button>
+          <button type="button" id="cards-restart" class="secondary" hidden>Recommencer</button>
+        </div>
+      </section>
+      <div id="theory-content">
+        <article class="theory-topic">
+          <h3>Root et Scale Degrees</h3>
+          <p>La <strong>Root</strong> sert de point de départ. Les <strong>Scale Degrees</strong> indiquent la place de chaque note par rapport à elle. Dans <strong>E Minor Pentatonic</strong>, E–G–A–B–D correspondent à 1–♭3–4–5–♭7. En Standard, joue-les sur la corde E aux cases 0–3–5–7–10.</p>
+          <a href="#scales/scales">Ouvrir Scale Explorer <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="theory-topic">
+          <h3>Interval et Tritone</h3>
+          <p>Un <strong>Interval</strong> mesure la distance entre deux notes. Un <strong>Tritone</strong> vaut six demi-tons. En Standard, de E à vide à B♭ (case 6) sur la corde E, tu montes d’un <strong>Tritone</strong>.</p>
+          <a href="#scales/intervals">Visualiser les Intervals <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="theory-topic">
+          <h3>Box Pattern</h3>
+          <p>Un <strong>Box Pattern</strong> regroupe les notes d’une <strong>Scale</strong> dans quelques cases. Repère la <strong>Root</strong> avant de jouer la forme. En Drop D, la corde 4 à vide passe de E à D. Une forme qui la traverse peut donc changer.</p>
+          <a href="#scales/boxes">Visualiser les Box Patterns <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="theory-topic">
+          <h3>Triad et Arpeggio</h3>
+          <p>Une <strong>Triad</strong> contient trois notes. Jouer ces notes successivement donne un <strong>Arpeggio</strong>. Dans <strong>E Minor</strong>, joue E–G–B pour entendre les degrés 1–♭3–5.</p>
+          <a href="#scales/arpeggios">Visualiser les Arpeggios <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section id="rythme" class="panel rhythm" aria-labelledby="rhythm-title" hidden>
+      <div class="workout-header">
+        <div>
+          <h2 id="rhythm-title" tabindex="-1">Lecture rythmique</h2>
+          <p class="muted">Lis le rythme, puis écoute les clics pour vérifier.</p>
+        </div>
+        <button type="button" id="rhythm-new" class="secondary">Nouveau rythme</button>
+      </div>
+      <div class="rhythm-controls">
+        <label class="instrument-field">Niveau
+          <select id="rhythm-level">
+            <option value="beginner">Débutant</option>
+            <option value="intermediate">Intermédiaire</option>
+            <option value="advanced">Avancé</option>
+          </select>
+        </label>
+        <label class="instrument-field">Tempo (BPM)
+          <input type="number" inputmode="numeric" id="rhythm-bpm" min="30" max="300" value="80">
+        </label>
+        <label class="accent-toggle"><input type="checkbox" id="rhythm-count-in"> Décompte de 4 temps</label>
+      </div>
+      <p id="rhythm-level-info" class="muted"></p>
+      <div id="rhythm-score" class="rhythm-score" aria-label="Rythme en 4/4"></div>
+      <div class="actions">
+        <button type="button" id="rhythm-play" class="primary">Écouter</button>
+      </div>
+      <p id="rhythm-status" class="muted" role="status"></p>
+    </section>
+
+    <section id="tempo" class="panel metronome" aria-labelledby="tempo-title" hidden>
+      <h2 id="tempo-title" tabindex="-1">Métronome</h2>
+      <div class="tempo-value">
+        <button type="button" class="secondary" id="tempo-down" aria-label="Diminuer d’un BPM">−</button>
+        <label for="tempo-bpm"><input id="tempo-bpm" type="number" min="30" max="300" step="1" inputmode="numeric" value="90"> BPM</label>
+        <button type="button" class="secondary" id="tempo-up" aria-label="Augmenter d’un BPM">+</button>
+      </div>
+      <div class="tempo-beats" id="tempo-beats" aria-hidden="true"></div>
+      <div class="actions tempo-actions">
+        <button type="button" class="primary" id="tempo-play">Démarrer</button>
+        <button type="button" class="secondary" id="tempo-tap">Tap Tempo</button>
+      </div>
+      <p id="tempo-hint" class="muted" role="status">Tape au moins deux fois au rythme voulu.</p>
+      <div class="tempo-settings">
+        <label class="instrument-field">Temps par mesure
+          <select id="tempo-meter">
+            <option value="2">2</option><option value="3">3</option>
+            <option value="4" selected>4</option><option value="5">5</option>
+            <option value="6">6</option><option value="7">7</option>
+          </select>
+        </label>
+        <label class="accent-toggle"><input type="checkbox" id="tempo-accent" checked> Accent sur le premier temps</label>
+      </div>
+    </section>
+
+    <dialog id="reset-dialog" aria-labelledby="reset-title">
+      <h2 id="reset-title">Commencer une nouvelle session ?</h2>
+      <p>Le compteur de session repart à zéro. Ton historique, ton niveau et tes réglages restent enregistrés.</p>
+      <form method="dialog" class="actions">
+        <button type="submit" value="cancel" class="secondary" autofocus>Annuler</button>
+        <button type="submit" value="reset" class="primary">Réinitialiser</button>
+      </form>
+    </dialog>
+
+    <footer class="muted">
+      <span id="storage-status">Progression enregistrée sur cet appareil.</span>
+      <span id="offline-status"></span>
+    </footer>
+    <noscript>Active JavaScript pour utiliser l’entraîneur.</noscript>
+  </main>
+</body>
+</html>

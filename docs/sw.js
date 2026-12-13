@@ -1,0 +1,40 @@
+const base = new URL('./', self.location.href);
+const cachePrefix = 'angle-mort/' + base.pathname + '/';
+const version = cachePrefix + '8';
+const assets = [
+  './index.html', './assets/styles/app.css', './js/app.js', './js/trainer.js',
+  './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js',
+  './js/flashcards.js', './js/rhythm.js', './manifest.webmanifest',
+  './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/apple-touch-icon.png',
+];
+const entries = assets.map(path => new URL(path, base).href);
+const entrySet = new Set(entries);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(version).then(cache => cache.addAll(
+    entries.map(url => new Request(url, { cache: 'reload' })),
+  )));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith(cachePrefix) && name !== version)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const index = entries[0];
+  const appNavigation = event.request.mode === 'navigate' && url.origin === base.origin
+    && (url.pathname === base.pathname || url.pathname === new URL(index).pathname);
+  if (!appNavigation && !entrySet.has(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(version);
+    const saved = await cache.match(appNavigation ? index : url.href);
+    return saved ?? fetch(event.request);
+  })());
+});

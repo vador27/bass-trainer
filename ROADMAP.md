@@ -1,0 +1,30 @@
+# Bass Trainer — chantier Analog Studio
+
+Branche de travail `studio-next`. La version de référence publique est la 0.6.0 (`6295c1e`).
+La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle est livrée.
+
+| Phase | État | Critère de passage |
+| --- | --- | --- |
+| 1. Audit et fondations | Validée | Lire les points d’entrée, cartographier les données et obtenir le résultat de référence. |
+| 2. Interface et navigation | En cours | Deux thèmes persistants, parcours au clavier et sur écran étroit, liens directs et précédent/suivant. |
+| 3. Moteurs communs | À faire | Modèles musicaux et temporels testés, lecteur polyphonique commun et cycle de vie audio vérifié. |
+| 4. Encyclopédie et apprentissage | À faire | Contenu réel, recherche bilingue, visualisation et audio, quiz corrigés et révision locale. |
+| 5. Rythme et oreille | À faire | Notation, métriques, lecture, mesure des frappes et exercices auditifs validés. |
+| 6. Composition Lab | À faire | Édition, lecture, sauvegarde et export d’un projet musical. |
+| 7. Backing Tracks | À faire | Accompagnements originaux, personnalisation, lecture et partage avec la composition. |
+| 8. Outils musicaux | À faire | Outils de référence utiles, validation musicale et microphone libéré après usage. |
+| 9. PWA et validation finale | À faire | Sauvegarde portable, installation, mise à jour, hors ligne, parcours débutant et publication vérifiée. |
+
+## Audit de départ
+
+- `docs/index.html` et `app.js` contiennent la coque statique et le routage par fragment. Conserver les liens existants sous `/bass-trainer/` et séparer la navigation du montage des modules.
+- `trainer.js` calcule déjà les hauteurs absolues du manche, l’accordage et les statistiques adaptatives. `music.js` conserve les gammes, l’orthographe et les formes. `fretboard.js` fournit le rendu commun. Ces modules restent les points de réutilisation.
+- `metronome.js` et `rhythm.js` partagent le clic Web Audio, mais planifient le transport séparément. Le nouveau lecteur pourra servir aux exemples, à l’oreille, au rythme et à la composition. Garder le contrat actuel du métronome, notamment la continuité entre les vues.
+- Modèle temporel retenu pour les nouveaux modules : 480 ticks par noire, subdivisions et triolets représentables en entiers, signature et longueur séparées du tempo, événements absolus avec durée, piste et vélocité. Les valeurs du générateur historique doivent être converties lors du branchement, sans modifier le sens des rythmes enregistrés.
+- Les données historiques `angle-mort.bass-trainer.v1` et `bass-trainer.metronome` restent lisibles. Les domaines d’apprentissage et de création auront des clés séparées, validées, exportables et versionnées. L’évolution d’un domaine ne doit pas réinitialiser les autres.
+- `docs/sw.js` précache une liste finie et `scripts/serve.mjs` en contrôle le périmètre local. Toute ressource publiée indispensable doit être incluse dans les deux configurations et vérifiée après un chargement hors ligne.
+- 24 tests réussis au point de départ, zéro échec. L’app de référence a été vérifiée dans Chrome. Safari sur iPhone physique reste un environnement de validation séparé.
+
+## Règle de livraison
+
+Consigner les tests réellement exécutés et les lacunes de chaque phase. Garder les fonctionnalités sans parcours utilisable hors de la navigation et préserver la production tant que la révision n’a pas passé le contrôle de publication.

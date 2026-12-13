@@ -12,6 +12,7 @@ import { setupTheory } from './theory.js';
 import { setupEar } from './ear.js';
 import { setupComposition } from './composition.js';
 import { setupBacking } from './backing.js';
+import { setupTools } from './tools.js';
 
 const STORAGE_KEY = 'angle-mort.bass-trainer.v1';
 const byId = id => document.getElementById(id);
@@ -325,22 +326,27 @@ function resetSession() {
 
 function renderView(moveFocus = false) {
   const route = resolveRoute(location.hash);
-  const { page: current, detail: [mode] } = route;
+  const { page: current, detail: [mode, parameter, variant] } = route;
   if (current !== 'rythme') rhythm.stop();
   if (current !== 'oreille') ear.stop();
   const titles = {
     accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title', quiz: 'quiz-title',
-    rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title', composition: 'composition-title', 'mes-compositions': 'library-title', backing: 'backing-title',
+    rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title', composition: 'composition-title', 'mes-compositions': 'library-title',
+    backing: 'backing-title', outils: 'tools-title',
   };
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
   setup.hidden = current !== 'entrainement' && current !== 'scales';
   zone.hidden = current !== 'entrainement';
   byId('neck-layout').hidden = setup.hidden;
   renderInstrumentSummary();
-  if (current === 'scales') practice.setMode(mode);
+  if (current === 'scales') {
+    practice.setMode(mode);
+    if (mode === 'scales' && parameter && variant) practice.setScale(parameter, variant);
+  }
   theory.show(current, mode);
   composition.show(current, mode);
   backing.show(current);
+  musicTools.show(current, mode, parameter);
   shell.update(route);
   if (moveFocus) {
     window.scrollTo(0, 0);
@@ -354,6 +360,7 @@ const rhythm = setupRhythm(() => metronome.stop());
 const ear = setupEar(byId('ear-content'), () => state.settings);
 const composition = setupComposition(byId('composition-content'), byId('library-content'), () => state.settings);
 const backing = setupBacking(byId('backing-content'), composition, () => state.settings);
+const musicTools = setupTools(byId('tools-content'), () => state.settings);
 setupFlashcards();
 practice.setOrientation(orientation());
 narrowManche.addEventListener('change', () => {

@@ -101,7 +101,7 @@ function voice(audio, destination, instrument, event, at, seconds) {
   if (instrument === 'drums') return percussion(audio, destination, event, at);
   const note = audio.createOscillator();
   note.type = instrument === 'bass' || instrument === 'keys' ? 'triangle' : 'sawtooth';
-  note.frequency.value = midiFrequency(event.midi);
+  note.frequency.value = midiFrequency(event.midi, event.a4);
   const filter = audio.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.value = ({ bass: 770, keys: 2250, guitar: 1550 })[instrument];
@@ -120,14 +120,14 @@ function stopPreview() {
   releaseAudio(stopPreview);
 }
 
-export async function audition(midi, instrument = 'bass', duration = .32) {
+export async function audition(midi, instrument = 'bass', duration = .32, a4 = 440) {
   stopPreview();
   const ticket = auditionId;
   claimAudio(stopPreview);
   try {
     const audio = await openAudio();
     if (ticket !== auditionId) return;
-    const source = voice(audio, audio.destination, instrument, { midi, velocity: .66 }, audio.currentTime + .012, duration);
+    const source = voice(audio, audio.destination, instrument, { midi, a4, velocity: .66 }, audio.currentTime + .012, duration);
     preview = source;
     source.addEventListener('ended', () => {
       if (preview === source) stopPreview();

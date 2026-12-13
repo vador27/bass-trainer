@@ -55,6 +55,13 @@ export function setupPractice(onModeChange) {
     refresh();
   }
 
+  function setScale(rootValue, scaleValue) {
+    if (!/^(?:[0-9]|1[01])$/.test(rootValue) || !Object.hasOwn(SCALES, scaleValue)) return;
+    root.value = rootValue;
+    scale.value = scaleValue;
+    paintScales();
+  }
+
   function refresh() {
     const showingShapes = mode === 'shapes';
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.practice === mode));
@@ -136,5 +143,5 @@ export function setupPractice(onModeChange) {
     library.replaceChildren(...cards);
   }
 
-  return { setSettings, setMode, setOrientation };
+  return { setSettings, setMode, setOrientation, setScale };
 }

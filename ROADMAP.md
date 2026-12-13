@@ -12,8 +12,8 @@ La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle 
 | 5. Rythme et oreille | Noyau validé | Huit signatures, reproduction du rythme et huit familles auditives accessibles. |
 | 6. Composition Lab | Noyau validé | Progression et basse éditables, lecteur, bibliothèque et exports JSON/MIDI. |
 | 7. Backing Tracks | Noyau validé | 14 styles distincts, contrôles de lecture, export et projet partagé avec le Lab. |
-| 8. Outils musicaux | En cours | Outils de référence utiles, validation musicale et microphone libéré après usage. |
-| 9. PWA et validation finale | À faire | Sauvegarde portable, installation, mise à jour, hors ligne, parcours débutant et publication vérifiée. |
+| 8. Outils musicaux | Noyau validé | Accordeur, recherche/analyse, transposition, cycle, intervalles, manche et accès Tap Tempo. |
+| 9. PWA et validation finale | En cours | Sauvegarde portable, installation, mise à jour, hors ligne, parcours débutant et publication vérifiée. |
 
 ## Audit de départ
 
@@ -37,3 +37,4 @@ Consigner les tests réellement exécutés et les lacunes de chaque phase. Garde
 - Phase 5 : 41 tests Node. `node scripts/check-rhythm.mjs` vérifie la partition 7/8, l’ajout de mesures, la plage, l’écoute et la frappe après le décompte sur mobile, l’arrêt à la navigation et le hors ligne. `node scripts/check-ear.mjs` contrôle l’écoute, la reconnaissance d’un Interval, les doigtés équivalents en transcription, la réécoute et la progression séparée. La calibration physique et la dictée combinant rythme et mélodie restent à valider ou à développer.
 - Phase 6 : 44 tests Node au cumul et `node scripts/check-composition.mjs`. La grille et la tablature partagent les mêmes événements. Test Chrome de génération, annulation et rétablissement, lecture, export JSON et MIDI, et réouverture. La structure MIDI, le tempo et la signature sont vérifiés au niveau des octets. L’ouverture dans une station audio externe et les exports WAV/imprimables restent à traiter.
 - Phase 7 : 46 tests Node au cumul et `node scripts/check-backing.mjs`. Batterie et accompagnement diffèrent entre les 14 styles, et les accents de groupe sont conservés en 7/8. Parcours Chrome du Blues 12 mesures, de l’écoute et des accords jusqu’au Lab. Les fichiers JSON conservent l’arrangement et le MIDI du backing exporte les pistes audibles.
+- Phase 8 : 49 tests Node au cumul et `node scripts/check-tools.mjs`. Les tests distinguent la quarte augmentée de la quinte diminuée, valident les hypothèses d’accord et de tonalité et contrôlent le B0 en présence d’harmoniques. Chrome vérifie le B0 à partir d’un flux sonore simulé et la libération de la piste à la sortie. Un essai de la prise micro sur iPhone physique reste nécessaire.

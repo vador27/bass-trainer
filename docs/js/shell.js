@@ -13,6 +13,7 @@ const GROUPS = [
   { id: 'explorer', title: 'Explorer', icon: 'shapes', links: [
     ['scales/scales', 'Gammes', 'Voir les notes et les degrés sur le manche.', 'fret'],
     ['scales/shapes', 'Formes', 'Retrouver des formes transposables.', 'shapes'],
+    ['outils', 'Outils musicaux', 'Accorder, analyser ou transposer.', 'tool'],
   ] },
   { id: 'creer', title: 'Créer', icon: 'edit', links: [
     ['composition', 'Composition Lab', 'Écrire et écouter une progression et sa ligne de basse.', 'edit'],
@@ -31,6 +32,7 @@ const ICONS = {
   edit: 'm4 16 1 4 4-1L20 8l-5-5zm9-11 5 5',
   folder: 'M3 6h8l2 2h8v12H3zM3 11h18',
   disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 12a5 5 0 0 1 5-5m5 5a5 5 0 0 1-5 5',
+  tool: 'M14 7l3 3 4-4c1 4-2 8-6 8h-2L6 21l-3-3 7-7V9c0-4 4-7 8-6z',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2m7-10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
   moon: 'M21 15A9 9 0 0 1 9 3a9 9 0 1 0 12 12z',
 };

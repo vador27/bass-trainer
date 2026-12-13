@@ -536,6 +536,17 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 .backing-current { font-family: var(--mono); }
 .backing-chord { min-width: 42px; text-align: center; padding: .32rem .55rem; border: 1px solid var(--line); border-radius: 6px; }
 .backing-chord.playing { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+.tools-panel > .instrument-field { margin-block: 10px; }
+.tools-panel .neck-scroll { margin-block: 10px; }
+.tool-results { padding: 0; list-style: none; }
+.tool-results li { padding-block: 9px; border-top: 1px solid var(--line); }
+.tool-results p { margin: .28rem 0 0; }
+.circle-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 6px; margin-block: 10px; }
+.circle-keys button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.tuner-meter { position: relative; height: 12px; margin: 10px 0 22px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+.tuner-meter::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--ink); }
+.tuner-meter span { position: absolute; left: var(--position, 50%); width: 5px; height: 18px; top: -4px; background: var(--accent); transform: translateX(-50%); border-radius: 2px; }
+.tuner-reading { font: 1.3rem var(--mono); }
 .rhythm-score figure { margin: 0; min-width: 0; border-radius: 6px; border: 1px solid var(--line); background: var(--page); }
 .rhythm-score figcaption { margin: 9px 12px 0; color: var(--muted); font: .8rem var(--mono); }
 .rhythm-score canvas { display: block; width: 100%; height: auto; }

@@ -16,6 +16,7 @@ const GROUPS = [
   ] },
   { id: 'creer', title: 'Créer', icon: 'edit', links: [
     ['composition', 'Composition Lab', 'Écrire et écouter une progression et sa ligne de basse.', 'edit'],
+    ['backing', 'Backing Tracks', 'Créer un accompagnement et jouer par-dessus.', 'disc'],
     ['mes-compositions', 'Mes compositions', 'Ouvrir les projets enregistrés sur cet appareil.', 'folder'],
   ] },
 ];
@@ -29,6 +30,7 @@ const ICONS = {
   shapes: 'M12 3l4 6H8zm-7 12h6v6H5zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
   edit: 'm4 16 1 4 4-1L20 8l-5-5zm9-11 5 5',
   folder: 'M3 6h8l2 2h8v12H3zM3 11h18',
+  disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 12a5 5 0 0 1 5-5m5 5a5 5 0 0 1-5 5',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2m7-10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
   moon: 'M21 15A9 9 0 0 1 9 3a9 9 0 1 0 12 12z',
 };

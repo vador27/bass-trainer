@@ -533,6 +533,9 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 .lab-tab { display: block; overflow: auto; font-family: var(--mono); padding: 8px; background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
 .lab-editor label { min-width: 0; }
 .lab-editor input, .lab-editor select { width: 100%; }
+.backing-current { font-family: var(--mono); }
+.backing-chord { min-width: 42px; text-align: center; padding: .32rem .55rem; border: 1px solid var(--line); border-radius: 6px; }
+.backing-chord.playing { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 .rhythm-score figure { margin: 0; min-width: 0; border-radius: 6px; border: 1px solid var(--line); background: var(--page); }
 .rhythm-score figcaption { margin: 9px 12px 0; color: var(--muted); font: .8rem var(--mono); }
 .rhythm-score canvas { display: block; width: 100%; height: auto; }

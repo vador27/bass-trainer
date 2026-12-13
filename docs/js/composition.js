@@ -423,5 +423,5 @@ export function setupComposition(lab, library, settings) {
     activeRoute = route;
   }
 
-  return { show, addProject };
+  return { show, addProject, projects: () => [...projects] };
 }

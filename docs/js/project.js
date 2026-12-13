@@ -23,7 +23,7 @@ export const IDEA_MODES = {
 export function newProject(instrument = {}, id = crypto.randomUUID()) {
   return { version: 1, id, name: 'Nouvelle composition', tonic: 'E', scale: 'major', bpm: 100,
     meter: '4/4', bars: 4, stringCount: instrument.stringCount ?? 5, tuning: instrument.tuning ?? 'standard',
-    tracks: PROJECT_TRACKS.map(track => ({ ...track })), chords: [], notes: [], percussion: [] };
+    tracks: PROJECT_TRACKS.map(track => ({ ...track })), chords: [], notes: [], percussion: [], harmony: [] };
 }
 
 export function projectLength(project) { return meterSpec(project.meter).total * project.bars; }
@@ -45,14 +45,18 @@ export function validateProject(input) {
   const midi = event => event && Number.isInteger(event.midi) && event.midi >= 0 && event.midi <= 127
     && Number.isFinite(event.velocity) && event.velocity >= 0 && event.velocity <= 1;
   const open = new Map(instrumentStrings(input).map(string => [string.id, string.midi]));
-  const lists = [input.chords, input.notes, input.percussion];
+  const harmony = input.harmony ?? [];
+  const lists = [input.chords, input.notes, input.percussion, harmony];
   if (lists.some(list => !Array.isArray(list) || list.length > 4096)
     || !input.chords.every(event => time(event) && typeof event.symbol === 'string' && event.symbol.length <= 22 && parseChord(event.symbol))
     || !input.notes.every(event => time(event) && midi(event) && Number.isInteger(event.fret) && event.fret >= 0
       && event.fret <= 24 && open.get(event.string) + event.fret === event.midi)
-    || !input.percussion.every(event => time(event) && midi(event))) throw new RangeError('Événements ou doigtés hors des limites du projet.');
+    || !input.percussion.every(event => time(event) && midi(event))
+    || !harmony.every(event => time(event) && Number.isFinite(event.velocity) && event.velocity >= 0 && event.velocity <= 1
+      && ['full', 'power', 'arpeggio'].includes(event.voicing))) throw new RangeError('Événements ou doigtés hors des limites du projet.');
   if (!Array.isArray(input.tracks) || input.tracks.length !== PROJECT_TRACKS.length || !PROJECT_TRACKS.every(expected =>
-    input.tracks.some(track => track?.id === expected.id && track.instrument === expected.instrument
+    input.tracks.some(track => track?.id === expected.id && (track.instrument === expected.instrument
+      || expected.id === 'harmony' && track.instrument === 'guitar')
       && Number.isFinite(track.volume) && track.volume >= 0 && track.volume <= 1 && typeof track.mute === 'boolean'))) {
     throw new RangeError('Mixage de projet invalide.');
   }
@@ -74,11 +78,11 @@ export function validateProject(input) {
   return { version, id, name: name.trim(), tonic, scale, bpm, meter, bars, stringCount, tuning,
     tracks: PROJECT_TRACKS.map(track => {
       const mix = input.tracks.find(item => item.id === track.id);
-      return { ...track, volume: mix.volume, mute: mix.mute };
+      return { ...track, instrument: mix.instrument, volume: mix.volume, mute: mix.mute };
     }),
     chords: chords.map(({ tick, duration, symbol }) => ({ tick, duration, symbol: parseChord(symbol).symbol })),
     notes: notes.map(event => ({ ...cleanNote(event), string: event.string, fret: event.fret })),
-    percussion: input.percussion.map(cleanNote),
+    percussion: input.percussion.map(cleanNote), harmony: harmony.map(({ tick, duration, velocity, voicing }) => ({ tick, duration, velocity, voicing })),
   };
 }
 
@@ -145,10 +149,21 @@ export function projectScore(project) {
   for (let index = 0; index < project.bars; index += 1) {
     beats.forEach((beat, pulse) => click.push({ track: 'click', tick: index * total + beat, duration: 24, midi: pulse ? 74 : 81, velocity: .22 }));
   }
+  const comping = project.harmony?.length ? project.harmony.flatMap(hit => {
+    const chord = project.chords.find(event => event.tick <= hit.tick && event.tick + event.duration > hit.tick);
+    if (!chord) return [];
+    return [{ ...hit, duration: Math.min(hit.duration, chord.tick + chord.duration - hit.tick), symbol: chord.symbol }];
+  }) : project.chords.map(chord => ({ ...chord, voicing: 'full', velocity: .72 }));
   const events = [
     ...project.notes.map(event => ({ ...event, track: 'bass' })),
-    ...project.chords.flatMap(({ symbol, tick, duration }) => chordVoicing(parseChord(symbol)).map(midi =>
-      ({ tick, duration, midi, track: 'harmony', velocity: .72 }))),
+    ...comping.flatMap(({ symbol, tick, duration, voicing, velocity }) => {
+      const chord = parseChord(symbol);
+      const notes = chordVoicing(chord);
+      const power = voicing === 'power' && !['dim', 'aug', 'dim7', 'm7b5'].includes(chord.quality);
+      const pitches = power ? notes.filter(note => [0, 7].includes(pitchClass(note - chord.root.pitch))) : notes;
+      const step = voicing === 'arpeggio' ? Math.floor(duration / pitches.length) : 0;
+      return pitches.map((midi, index) => ({ tick: tick + index * step, duration: step || duration, midi, track: 'harmony', velocity }));
+    }),
     ...project.percussion.map(event => ({ ...event, track: 'drums' })), ...click,
   ];
   return scoreOf({ ...project, events });

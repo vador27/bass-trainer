@@ -53,7 +53,7 @@ export function phraseScore(pitches, { bpm = 90, instrument = 'bass', together =
   });
 }
 
-export function createPlayer({ onTick = () => {}, tracks = false, expanded = false, onTrackChange = () => {} } = {}) {
+export function createPlayer({ onTick = () => {}, tracks = false, expanded = false, loopDefault = false, onTrackChange = () => {} } = {}) {
   const root = node('div', '', 'studio-player');
   const bar = node('div', '', 'player-actions');
   const controls = node('div', '', 'player-settings');
@@ -69,7 +69,7 @@ export function createPlayer({ onTick = () => {}, tracks = false, expanded = fal
   volume.min = 0;
   volume.max = 100;
   volume.value = 80;
-  const loop = checkbox();
+  const loop = checkbox(loopDefault);
   const countIn = checkbox();
   const target = select([]);
   const start = button('Écouter', async () => {

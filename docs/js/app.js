@@ -11,6 +11,7 @@ import { resolveRoute, setupShell } from './shell.js';
 import { setupTheory } from './theory.js';
 import { setupEar } from './ear.js';
 import { setupComposition } from './composition.js';
+import { setupBacking } from './backing.js';
 
 const STORAGE_KEY = 'angle-mort.bass-trainer.v1';
 const byId = id => document.getElementById(id);
@@ -329,7 +330,7 @@ function renderView(moveFocus = false) {
   if (current !== 'oreille') ear.stop();
   const titles = {
     accueil: 'studio-title', entrainement: 'mode-title', scales: 'practice-title', theorie: 'theory-title', quiz: 'quiz-title',
-    rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title', composition: 'composition-title', 'mes-compositions': 'library-title',
+    rythme: 'rhythm-title', tempo: 'tempo-title', oreille: 'ear-title', composition: 'composition-title', 'mes-compositions': 'library-title', backing: 'backing-title',
   };
   for (const id of Object.keys(titles)) byId(id).hidden = current !== id;
   setup.hidden = current !== 'entrainement' && current !== 'scales';
@@ -339,6 +340,7 @@ function renderView(moveFocus = false) {
   if (current === 'scales') practice.setMode(mode);
   theory.show(current, mode);
   composition.show(current, mode);
+  backing.show(current);
   shell.update(route);
   if (moveFocus) {
     window.scrollTo(0, 0);
@@ -351,6 +353,7 @@ const metronome = setupMetronome(() => rhythm.stop());
 const rhythm = setupRhythm(() => metronome.stop());
 const ear = setupEar(byId('ear-content'), () => state.settings);
 const composition = setupComposition(byId('composition-content'), byId('library-content'), () => state.settings);
+const backing = setupBacking(byId('backing-content'), composition, () => state.settings);
 setupFlashcards();
 practice.setOrientation(orientation());
 narrowManche.addEventListener('change', () => {

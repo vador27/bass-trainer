@@ -97,7 +97,7 @@ function percussion(audio, destination, event, at) {
 }
 
 function voice(audio, destination, instrument, event, at, seconds) {
-  if (instrument === 'click') return scheduleClick(audio, at, event.midi > 60 ? 1280 : 840, event.velocity, destination);
+  if (instrument === 'click') return scheduleClick(audio, at, midiFrequency(event.midi), event.velocity, destination);
   if (instrument === 'drums') return percussion(audio, destination, event, at);
   const note = audio.createOscillator();
   note.type = instrument === 'bass' || instrument === 'keys' ? 'triangle' : 'sawtooth';

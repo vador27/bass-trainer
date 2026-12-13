@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { withChrome, withLocalSite } from './chrome-check.mjs';
+
+await withLocalSite(base => withChrome(async ({ cdp, evaluate, until, capture }) => {
+  const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+  const press = name => evaluate("[...document.querySelectorAll('#ear-content button')].find(b => b.offsetWidth && b.textContent.trim() === " + JSON.stringify(name) + ').click()');
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'Math.random = () => .72;' });
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
+  await cdp('Page.navigate', { url: base });
+  await until('document.querySelector(\'.studio-tiles a[href="#oreille"]\')');
+  await click('.studio-tiles a[href="#oreille"]');
+  await until("!document.querySelector('#oreille').hidden");
+  await press('Commencer');
+  await press('Écouter');
+  await until("document.querySelector('#ear-content .studio-player .primary').textContent === 'Pause'");
+  await press('Perfect Fifth');
+  assert.equal(await evaluate("document.querySelector('#ear-content .quiz-correction').dataset.answer"), 'right');
+  await press('Choisir un exercice');
+  await evaluate("{ const family = document.querySelector('#ear-content select'); family.value = 'bass'; family.dispatchEvent(new Event('change')); }");
+  await press('Commencer');
+  await until("document.querySelector('#ear-content .neck.vertical')");
+  for (const position of ['E2', 'A1', 'E6', 'B11']) await click(`#ear-content [data-position=${position}]`);
+  await press('Vérifier');
+  assert.equal(await evaluate("document.querySelector('#ear-content .quiz-correction').dataset.answer"), 'right');
+  await press('Écouter ma réponse');
+  await until("[...document.querySelectorAll('#ear-content .studio-player .primary')].some(b => b.textContent === 'Pause')");
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  console.log(await capture('oreille-mobile'));
+  await evaluate("location.hash = 'theorie' ");
+  await until("document.querySelector('#oreille').hidden");
+  assert.equal(await evaluate("[...document.querySelectorAll('#ear-content .studio-player .primary')].some(b => b.textContent === 'Pause')"), false);
+  assert.deepEqual(await evaluate("Object.keys(JSON.parse(localStorage.getItem('bass-trainer.ear.v1'))).sort()"), ['bass', 'interval']);
+  console.log('Oreille Chrome : accès depuis l’accueil, écoute, intervalles, doigtés équivalents, comparaison et progression par famille.');
+}));

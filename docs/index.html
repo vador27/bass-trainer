@@ -186,11 +186,16 @@
       <div id="quiz-content"></div>
     </section>
 
+    <section id="oreille" class="theory" aria-labelledby="ear-title" hidden>
+      <h2 id="ear-title" tabindex="-1">Formation auditive</h2>
+      <div id="ear-content"></div>
+    </section>
+
     <section id="rythme" class="panel rhythm" aria-labelledby="rhythm-title" hidden>
       <div class="workout-header">
         <div>
-          <h2 id="rhythm-title" tabindex="-1">Lecture rythmique</h2>
-          <p class="muted">Lis le rythme, puis écoute les clics pour vérifier.</p>
+          <h2 id="rhythm-title" tabindex="-1">Rhythm Trainer</h2>
+          <p class="muted">Lis la partition, écoute les clics ou frappe le rythme pour vérifier ton placement.</p>
         </div>
         <button type="button" id="rhythm-new" class="secondary">Nouveau rythme</button>
       </div>
@@ -202,22 +207,41 @@
             <option value="advanced">Avancé</option>
           </select>
         </label>
+        <label class="instrument-field">Signature <select id="rhythm-meter"></select></label>
         <label class="instrument-field">Tempo (BPM)
           <input type="number" inputmode="numeric" id="rhythm-bpm" min="30" max="300" value="80">
         </label>
-        <label class="accent-toggle"><input type="checkbox" id="rhythm-count-in"> Décompte de 4 temps</label>
       </div>
       <p id="rhythm-level-info" class="muted"></p>
       <div class="rhythm-actions">
         <button type="button" id="rhythm-play" class="primary">Écouter</button>
+        <button type="button" id="rhythm-stop" class="secondary" disabled>Arrêter</button>
+        <button type="button" id="rhythm-capture" class="secondary">Reproduire</button>
         <div class="bar-stepper" role="group" aria-label="Nombre de mesures">
           <button type="button" id="rhythm-remove-bar" class="secondary" aria-label="Retirer la dernière mesure">−</button>
           <output id="rhythm-bars" aria-live="polite">2 mesures</output>
           <button type="button" id="rhythm-add-bar" class="secondary" aria-label="Ajouter une mesure">+</button>
         </div>
       </div>
-      <p id="rhythm-status" class="muted" role="status"></p>
+      <div class="rhythm-tapping">
+        <button type="button" id="rhythm-pad" class="secondary" disabled>Frapper <span class="muted">(espace)</span></button>
+        <div><p id="rhythm-status" class="muted" role="status"></p>
+          <p id="rhythm-tap-count" class="muted"></p><p id="rhythm-result" role="status"></p></div>
+      </div>
       <div id="rhythm-score" class="rhythm-score" aria-label="Rythme en 4/4"></div>
+      <details class="player-details">
+        <summary>Réglages de lecture et calibration</summary>
+        <div class="player-settings">
+          <label class="instrument-field">De <select id="rhythm-first"></select></label>
+          <label class="instrument-field">À <select id="rhythm-last"></select></label>
+          <label class="accent-toggle"><input type="checkbox" id="rhythm-loop"> Boucle</label>
+          <label class="accent-toggle"><input type="checkbox" id="rhythm-count-in"> Décompte à l’écoute</label>
+          <label class="instrument-field">Volume du rythme <input id="rhythm-rhythm-volume" type="range" min="0" max="100" value="80"></label>
+          <label class="instrument-field">Volume de la pulsation <input id="rhythm-pulse-volume" type="range" min="0" max="100" value="28"></label>
+          <button type="button" id="rhythm-calibrate" class="secondary">Calibrer les frappes</button>
+          <p id="rhythm-offset" class="muted"></p>
+        </div>
+      </details>
     </section>
 
     <section id="tempo" class="panel metronome" aria-labelledby="tempo-title" hidden>

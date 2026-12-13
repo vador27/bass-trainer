@@ -3,6 +3,7 @@ const GROUPS = [
   { id: 'apprendre', title: 'Apprendre', icon: 'book', links: [
     ['theorie', 'Encyclopédie', 'Consulter les notions et les cartes mémo.', 'book'],
     ['quiz', 'Quiz', 'Réviser une notion ou tester plusieurs thèmes.', 'shapes'],
+    ['oreille', 'Formation auditive', 'Reconnaître les sons et transcrire des lignes de basse.', 'headphones'],
   ] },
   { id: 'pratiquer', title: 'Pratiquer', icon: 'wave', links: [
     ['entrainement', 'Manche', 'Identifier et retrouver les notes.', 'fret'],
@@ -19,6 +20,7 @@ const GROUPS = [
 const ICONS = {
   book: 'M3 4c3 0 6 0 9 3 3-3 6-3 9-3v14c-3 0-6 0-9 3-3-3-6-3-9-3zM12 7v14',
   wave: 'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',
+  headphones: 'M3 14v-2a9 9 0 0 1 18 0v2M3 14h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z',
   fret: 'M5 4v16m7-16v16m7-16v16M3 8h18M3 15h18',
   tempo: 'M6 20 10 5h4l4 15zM12 16l5-8',
   shapes: 'M12 3l4 6H8zm-7 12h6v6H5zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',

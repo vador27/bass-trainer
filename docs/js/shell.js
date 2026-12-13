@@ -14,7 +14,10 @@ const GROUPS = [
     ['scales/scales', 'Gammes', 'Voir les notes et les degrés sur le manche.', 'fret'],
     ['scales/shapes', 'Formes', 'Retrouver des formes transposables.', 'shapes'],
   ] },
-  { id: 'creer', title: 'Créer', icon: 'edit', links: [] },
+  { id: 'creer', title: 'Créer', icon: 'edit', links: [
+    ['composition', 'Composition Lab', 'Écrire et écouter une progression et sa ligne de basse.', 'edit'],
+    ['mes-compositions', 'Mes compositions', 'Ouvrir les projets enregistrés sur cet appareil.', 'folder'],
+  ] },
 ];
 
 const ICONS = {
@@ -25,6 +28,7 @@ const ICONS = {
   tempo: 'M6 20 10 5h4l4 15zM12 16l5-8',
   shapes: 'M12 3l4 6H8zm-7 12h6v6H5zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
   edit: 'm4 16 1 4 4-1L20 8l-5-5zm9-11 5 5',
+  folder: 'M3 6h8l2 2h8v12H3zM3 11h18',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2m7-10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
   moon: 'M21 15A9 9 0 0 1 9 3a9 9 0 1 0 12 12z',
 };

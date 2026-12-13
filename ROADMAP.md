@@ -10,8 +10,8 @@ La présence d’une fonctionnalité dans ce document ne signifie pas qu’elle 
 | 3. Moteurs communs | Validée | Modèles musicaux et temporels testés, lecteur polyphonique commun et cycle de vie audio vérifié. |
 | 4. Encyclopédie et apprentissage | Premier corpus validé | 25 fiches, recherche et quiz intégrés. Le catalogue éditorial étendu reste à produire. |
 | 5. Rythme et oreille | Noyau validé | Huit signatures, reproduction du rythme et huit familles auditives accessibles. |
-| 6. Composition Lab | En cours | Édition, lecture, sauvegarde et export d’un projet musical. |
-| 7. Backing Tracks | À faire | Accompagnements originaux, personnalisation, lecture et partage avec la composition. |
+| 6. Composition Lab | Noyau validé | Progression et basse éditables, lecteur, bibliothèque et exports JSON/MIDI. |
+| 7. Backing Tracks | En cours | Accompagnements originaux, personnalisation, lecture et partage avec la composition. |
 | 8. Outils musicaux | À faire | Outils de référence utiles, validation musicale et microphone libéré après usage. |
 | 9. PWA et validation finale | À faire | Sauvegarde portable, installation, mise à jour, hors ligne, parcours débutant et publication vérifiée. |
 
@@ -35,3 +35,4 @@ Consigner les tests réellement exécutés et les lacunes de chaque phase. Garde
 - Phase 3 : 30 tests Node. `node scripts/check-audio.mjs` contrôle la simultanéité de deux notes à 220 et 440 Hz, la durée programmée entre deux attaques, l’arrêt du métronome lors d’un autre transport, la pause, la reprise et l’arrêt dans Chrome. La reprise après interruption native iOS reste à vérifier.
 - Phase 4 : 34 tests Node et `node scripts/check-theory.mjs`. 25 fiches dans 11 catégories, 4 parcours et 203 questions disponibles. Le contrôle Chrome couvre la recherche P5, les liens directs, l’écoute, les favoris, la correction, le retour arrière, la reprise des erreurs et le mode hors ligne. Les fiches utilisent un format commun. Le catalogue thématique complet et plusieurs visualiseurs spécialisés restent à étendre.
 - Phase 5 : 41 tests Node. `node scripts/check-rhythm.mjs` vérifie la partition 7/8, l’ajout de mesures, la plage, l’écoute et la frappe après le décompte sur mobile, l’arrêt à la navigation et le hors ligne. `node scripts/check-ear.mjs` contrôle l’écoute, la reconnaissance d’un Interval, les doigtés équivalents en transcription, la réécoute et la progression séparée. La calibration physique et la dictée combinant rythme et mélodie restent à valider ou à développer.
+- Phase 6 : 44 tests Node au cumul et `node scripts/check-composition.mjs`. La grille et la tablature partagent les mêmes événements. Test Chrome de génération, annulation et rétablissement, lecture, export JSON et MIDI, et réouverture. La structure MIDI, le tempo et la signature sont vérifiés au niveau des octets. L’ouverture dans une station audio externe et les exports WAV/imprimables restent à traiter.

@@ -53,7 +53,7 @@ export function phraseScore(pitches, { bpm = 90, instrument = 'bass', together =
   });
 }
 
-export function createPlayer({ onTick = () => {}, tracks = false, expanded = false } = {}) {
+export function createPlayer({ onTick = () => {}, tracks = false, expanded = false, onTrackChange = () => {} } = {}) {
   const root = node('div', '', 'studio-player');
   const bar = node('div', '', 'player-actions');
   const controls = node('div', '', 'player-settings');
@@ -132,7 +132,12 @@ export function createPlayer({ onTick = () => {}, tracks = false, expanded = fal
       const mute = checkbox(!!track.mute);
       const solo = checkbox();
       volume.addEventListener('input', () => transport.setTrack(track.id, { volume: Number(volume.value) / 100 }));
-      mute.addEventListener('change', () => transport.setTrack(track.id, { mute: mute.checked }));
+      volume.addEventListener('change', () => onTrackChange(track.id, { volume: Number(volume.value) / 100 }));
+      mute.addEventListener('change', () => {
+        const change = { mute: mute.checked };
+        transport.setTrack(track.id, change);
+        onTrackChange(track.id, change);
+      });
       solo.addEventListener('change', () => transport.setTrack(track.id, { solo: solo.checked }));
       const row = node('div', '', 'player-settings');
       row.append(label, field('Volume', volume), field('Muet', mute, 'accent-toggle'), field('Solo', solo, 'accent-toggle'));

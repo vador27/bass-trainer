@@ -105,6 +105,7 @@ const domains = {
   visuals: {key:'bass-trainer.visuals',validate:visuals},
   hand: setting('hand',['right','left']),
   wake: setting('wake',['on','off']),
+  wall: setting('wall',['S01','S02','S03','off']),
   motion: setting('motion',['auto','reduce']),
   launch: setting('launch',['accueil','apprendre','pratiquer','explorer','entrainement','last']),
   last: {key:'bass-trainer.last',raw:true,validate:value=>typeof value === 'string' && /^[a-z0-9/-]{1,120}$/i.test(value) ? value : undefined},
@@ -116,7 +117,7 @@ const domains = {
   rhythmOffset: { key: 'bass-trainer.rhythm-offset', validate: value => Number.isFinite(value) && Math.abs(value) <= .3 ? value : undefined },
   metronome: { key: 'bass-trainer.metronome', validate: value => finite(value?.bpm) && value.bpm >= 30 && value.bpm <= 300
     && count(value.meter) && value.meter >= 2 && value.meter <= 7 && typeof value.accent === 'boolean'
-    ? { bpm: value.bpm, meter: value.meter, accent: value.accent, swing: ['auto', 'wide', 'narrow'].includes(value.swing) ? value.swing : 'auto' } : undefined },
+    ? { bpm: value.bpm, meter: value.meter, accent: value.accent, swing: Number.isInteger(value.swing) && value.swing >= 15 && value.swing <= 75 || ['auto', 'wide', 'narrow'].includes(value.swing) ? value.swing : 'auto' } : undefined },
   theme: { key: 'bass-trainer.theme', raw: true, validate: value => ['light', 'dark', 'auto'].includes(value) ? value : undefined },
   orientation: { key: ORIENTATION_KEY, raw: true, validate: value => ['auto', 'vertical', 'horizontal'].includes(value) ? value : undefined },
   projects: { key: 'bass-trainer.projects.v1', validate: value => Array.isArray(value) && value.length <= 100 ? value.map(validateProject) : undefined },

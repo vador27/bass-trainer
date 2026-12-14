@@ -5,9 +5,12 @@ const base = new URL('../docs/', import.meta.url);
 const mime = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json',
-  png: 'image/png', txt: 'text/plain; charset=utf-8',
+  svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', txt: 'text/plain; charset=utf-8',
 };
 const files = new Set([
+  'js/analog.js', 'js/art.js', 'assets/styles/analog.css',
+  'assets/grain.svg', 'assets/mark.svg', 'assets/fonts/ibm-plex-mono-500.woff2',
+  'assets/fonts/space-grotesk-500.woff2', 'assets/fonts/space-grotesk-700.woff2', 'assets/fonts/oswald-700.woff2',
   'index.html', 'assets/styles/app.css', 'js/app.js', 'js/trainer.js', 'js/practice.js',
   'js/music.js', 'js/fretboard.js', 'js/metronome.js', 'js/flashcards.js', 'js/rhythm.js', 'js/notation-glyphs.js', 'js/shell.js',
   'sw.js', 'manifest.webmanifest', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',

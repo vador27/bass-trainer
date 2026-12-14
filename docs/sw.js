@@ -1,7 +1,10 @@
 const base = new URL('./', self.location.href);
 const cachePrefix = 'angle-mort/' + base.pathname + '/';
-const version = cachePrefix + '21';
+const version = cachePrefix + '24';
 const assets = [
+  './js/analog.js', './js/art.js', './assets/styles/analog.css',
+  './assets/grain.svg', './assets/mark.svg', './assets/fonts/ibm-plex-mono-500.woff2',
+  './assets/fonts/space-grotesk-500.woff2', './assets/fonts/space-grotesk-700.woff2', './assets/fonts/oswald-700.woff2',
   './index.html', './assets/styles/app.css', './js/app.js', './js/trainer.js',
   './js/practice.js', './js/music.js', './js/fretboard.js', './js/metronome.js', './js/shell.js',
   './js/flashcards.js', './js/rhythm.js', './js/notation-glyphs.js', './manifest.webmanifest',
@@ -38,7 +41,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  const index = entries[0];
+  const index = new URL('./index.html', base).href;
   const appNavigation = event.request.mode === 'navigate' && url.origin === base.origin
     && (url.pathname === base.pathname || url.pathname === new URL(index).pathname);
   if (!appNavigation && !entrySet.has(url.href)) return;

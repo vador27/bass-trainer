@@ -16,12 +16,14 @@
     } catch {}
   </script>
   <link rel="stylesheet" href="./assets/styles/app.css">
+  <link rel="stylesheet" href="./assets/styles/analog.css">
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
+  <div id="wall" aria-hidden="true"></div>
   <main class="layout">
     <header class="app-header">
-      <h1><a href="#accueil">Bass Trainer</a></h1>
+      <h1><a href="#accueil"><img src="./assets/mark.svg" alt="">Bass Trainer<span>.</span></a></h1>
       <div class="header-tools">
         <button type="button" id="volume-toggle" class="theme-toggle secondary" aria-label="Volume général" aria-controls="volume-panel" aria-expanded="false"></button>
         <div id="volume-panel" class="panel" hidden></div>
@@ -36,7 +38,9 @@
     </aside>
 
     <section id="accueil" class="studio-home" aria-labelledby="studio-title">
-      <h2 id="studio-title" tabindex="-1">Analog Studio</h2>
+      <div class="studio-poster">
+        <div><small>/// &nbsp; Bass Trainer</small><h2 id="studio-title" tabindex="-1">Analog Studio</h2><b>Underground Industrial</b></div>
+      </div>
       <div id="studio-groups"></div>
     </section>
 
@@ -44,7 +48,7 @@
     <div class="neck-layout" id="neck-layout">
       <details id="setup-area" class="setup-area panel" open>
       <summary class="setup-summary">Instrument <span class="muted" id="setup-summary-copy"></span></summary>
-      <section class="instrument-bar" aria-label="Instrument">
+      <section class="instrument-bar enclosure" aria-label="Instrument">
         <div class="instrument-field">
           <label for="string-count">Basse</label>
           <select id="string-count">
@@ -66,6 +70,7 @@
             <div id="strings" class="string-options"></div>
           </fieldset>
           <div class="range">
+            <div data-knob="min-fret"></div><div data-knob="max-fret"></div>
             <label for="min-fret">Première case</label>
             <label for="max-fret">Dernière case</label>
             <select id="min-fret" name="min"></select>
@@ -232,7 +237,7 @@
         </div>
         <button type="button" id="rhythm-new" class="secondary">Nouveau rythme</button>
       </div>
-      <div class="rhythm-controls">
+      <div class="rhythm-controls enclosure"><span class="stamp">C01 / Rhythm</span><div data-knob="rhythm-bpm"></div>
         <label class="instrument-field">Niveau
           <select id="rhythm-level">
             <option value="beginner">Débutant</option>
@@ -272,7 +277,9 @@
     </section>
 
     <section id="tempo" class="panel metronome" aria-labelledby="tempo-title" hidden>
-      <h2 id="tempo-title" tabindex="-1">Métronome</h2>
+      <div class="rack-title"><h2 id="tempo-title" tabindex="-1">Métronome</h2><span class="stamp">B01 / Studio Rack</span></div>
+      <div class="rack-face">
+      <div>
       <div class="pendulum" aria-hidden="true">
         <span class="pendulum-scale"></span>
         <div class="pendulum-ticks">
@@ -284,17 +291,21 @@
         <span class="pendulum-pivot"></span>
         <span class="pendulum-base"></span>
       </div>
+      <div class="tempo-beats" id="tempo-beats" aria-hidden="true"></div>
+      </div>
+      <div class="rack-control">
+      <div data-knob="tempo-bpm"></div>
       <div class="tempo-value">
         <button type="button" class="secondary" id="tempo-down" aria-label="Diminuer d’un BPM">−</button>
         <label for="tempo-bpm"><input id="tempo-bpm" type="number" min="30" max="300" step="1" inputmode="numeric" value="90"> BPM</label>
         <button type="button" class="secondary" id="tempo-up" aria-label="Augmenter d’un BPM">+</button>
       </div>
-      <div class="tempo-beats" id="tempo-beats" aria-hidden="true"></div>
       <div class="actions tempo-actions">
         <button type="button" class="primary" id="tempo-play">Démarrer</button>
         <button type="button" class="secondary" id="tempo-tap">Tap Tempo</button>
       </div>
       <p id="tempo-hint" class="muted" role="status">Tape au moins deux fois au rythme voulu.</p>
+      </div></div>
       <div class="tempo-settings">
         <label class="instrument-field">Temps par mesure
           <select id="tempo-meter">
@@ -308,7 +319,12 @@
             <option value="auto">Automatique</option>
             <option value="wide">Large</option>
             <option value="narrow">Réduite</option>
+            <option value="custom">Personnalisée</option>
           </select>
+        </label>
+        <label class="instrument-field" id="custom-swing" hidden>Angle de chaque côté
+          <input id="tempo-angle" type="range" min="15" max="75" value="58">
+          <output for="tempo-angle">58°</output>
         </label>
         <label class="accent-toggle"><input type="checkbox" id="tempo-accent" checked> Accent sur le premier temps</label>
       </div>
@@ -326,7 +342,7 @@
     <footer class="muted">
       <span id="storage-status">Progression enregistrée sur cet appareil.</span>
       <span id="offline-status"></span>
-      <span>Bass Trainer 1.0.0</span>
+      <span>Bass Trainer 1.1.0</span>
     </footer>
     <noscript>Active JavaScript pour utiliser l’entraîneur.</noscript>
   </main>

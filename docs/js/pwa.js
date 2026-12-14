@@ -12,7 +12,7 @@ export function setupOffline(status, notice, activate) {
   });
   activate.addEventListener('click', () => {
     if (!pending || applying) return;
-    const confirmed = window.confirm('Recharger avec la nouvelle version ? Termine d’abord tes exercices en cours et applique tes modifications dans le Lab.');
+    const confirmed = window.confirm('Recharger avec la nouvelle version ? Termine d’abord tes exercices en cours.');
     if (!confirmed) return;
     applying = true;
     activate.disabled = true;

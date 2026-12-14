@@ -61,3 +61,20 @@ test('pop-punk · cinq études à deux voix, huit subdivisions par mesure et bas
   const score = punkStudy(lessons.find(l=>l.id==='punk-harmonie').study);
   assert.deepEqual(score.events.filter(e=>e.tick===1920).map(e=>e.midi),[35,43,50]);
 });
+
+test('les fiches proposent un exercice corrigé et des exemples cohérents', () => {
+  for (const lesson of LESSONS) {
+    assert.ok(lesson.check[0].endsWith('?'), lesson.id);
+    assert.ok(lesson.check[1].length > 40, lesson.id);
+    for (const [,notes,,times,durations] of lesson.examples ?? []) {
+      if (durations) {
+        assert.equal(notes.length,durations.length);
+        durations.forEach((duration,i) => assert.ok(duration>0 && times[i]+duration <= (times[i+1] ?? 1920)));
+      }
+    }
+  }
+  const modes = LESSONS.find(l=>l.id==='modes').examples;
+  assert.deepEqual(modes[0][1],[0,2,3,5,7,9,10,12]);
+  assert.deepEqual(modes[1][1],[0,2,3,5,7,8,10,12]);
+  assert.deepEqual(modes[2][1],[0,2,4,5,7,9,10,12]);
+});

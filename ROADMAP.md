@@ -1,6 +1,10 @@
-# Bass Trainer 1.0.0
+# Bass Trainer 1.1.0
 
-Version stable du studio de pratique. Même contenu musical que la 0.8.1, cache 21. La refonte graphique reste indépendante de cette version.
+Intégration d’Analog Studio, mur de stickers configurable, pédales de pratique, rack de métronome, mixeur et révision de l’encyclopédie. Les commandes sont silencieuses. Cache 24.
+
+## Historique 1.0.0
+
+Version stable du studio de pratique. Même contenu musical que la 0.8.1, cache 21.
 
 ## Historique 0.8.1
 

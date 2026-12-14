@@ -12,7 +12,7 @@ export function findLessons(query) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return LESSONS.map(lesson => {
     const title = normalize([lesson.title, lesson.english, ...lesson.terms].join(' '));
-    const text = title + ' ' + normalize([lesson.definition, ...lesson.related].join(' '));
+    const text = title + ' ' + normalize([lesson.definition, lesson.explanation, lesson.bass, ...lesson.check, ...lesson.related].join(' '));
     return { lesson, weight: words.every(word => text.includes(word)) ? words.filter(word => title.includes(word)).length + 1 : 0 };
   }).filter(item => item.weight).sort((a, b) => b.weight - a.weight).map(item => item.lesson);
 }

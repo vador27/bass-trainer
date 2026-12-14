@@ -3,9 +3,23 @@ import { audition } from './audio.js';
 import { CATEGORIES, FUNDAMENTALS_REFERENCE, LESSONS, PATHS } from './catalogue.js';
 import { createFretboard } from './fretboard.js';
 import { buildQuiz, emptyLearning, findLessons, gradeLesson, lessonStatus, loadLearning, saveLearning, visitLesson } from './learning.js';
-import { pitchClass, representativeShape, ROOTS, SHAPE_CATEGORIES, TRIADS } from './music.js';
+import { pitchClass, spellDegree, representativeShape, ROOTS, SHAPE_CATEGORIES, TRIADS } from './music.js';
 import { button, checkbox, createPlayer, field, node, numberInput, phraseScore, select } from './player.js';
 import { DEFAULT_SETTINGS, instrumentStrings, MAX_FRET } from './trainer.js';
+
+const exampleKeys = {
+  enharmonie: 0, 'quinte-juste': 0, tierces: 9, 'gamme-majeure': 0, mineures: 9, modes: 2,
+  triades: 0, arpeges: 7, renversements: 0, progressions: 0, 'notes-de-passage': 0, 'oreille-relative': 0,
+};
+
+export function exampleName(id, pitch, step) {
+  const degree = [1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7, 8][step];
+  if (id === 'enharmonie' && step === 6) {
+    return [4,5].map(n => spellDegree(ROOTS[pitch], pitch+step, String(n))).join(' / ');
+  }
+  const number = id === 'notes-de-passage' && step === 3 ? 2 : degree;
+  return spellDegree(ROOTS[pitch], pitch + step, String(number));
+}
 
 const byId = new Map(LESSONS.map(lesson => [lesson.id, lesson]));
 
@@ -119,8 +133,7 @@ export function setupTheory(getInstrument, orientation) {
     folded.append(node('summary', 'Parcours facultatifs'), ...PATHS.map(path => panel(path.title, listLinks(path.topics))));
     const tools = node('div', '', 'theory-tools');
     tools.append(favorites, learning);
-    content.replaceChildren(panel('Test de connaissances', node('p', 'Choisis ce que tu veux réviser et lis les corrections.', 'muted'), quick),
-      field('Rechercher une notion', input), hits, tools, index, folded);
+    content.replaceChildren(field('Rechercher une notion', input), hits, index, folded, tools, quick);
 
     function renderIndex() {
       const lessons = findLessons(searchText);
@@ -163,7 +176,13 @@ export function setupTheory(getInstrument, orientation) {
     intro.append(node('p', lesson.english, 'eyebrow'), node('p', lesson.definition, 'theory-definition'),
       node('p', lessonStatus(progress, lesson.id), 'muted'));
     const explanation = panel('Comprendre', node('p', lesson.explanation));
-    const action = panel('À la basse', node('p', lesson.bass), node('p', lesson.pitfall, 'muted'));
+    if (lesson.id === 'tablature') {
+      explanation.append(node('pre', 'G |------------|\nD |------------|\nA |--------0---|\nE |0---3-------|\nB |------------|', 'tab-study'));
+    }
+    const action = panel('À la basse · Standard', node('p', lesson.bass), node('p', lesson.pitfall, 'lesson-tip'));
+    const answer = node('details', '', 'lesson-answer');
+    answer.append(node('summary', 'Voir l’explication'), node('p', lesson.check[1]));
+    const check = panel('À toi de jouer', node('p', lesson.check[0]), answer);
     if (lesson.route) action.append(link(lesson.route, 'Ouvrir le module associé'));
     const review = link('quiz/' + lesson.id, 'Tester ma compréhension');
     review.className = 'primary action-link';
@@ -176,7 +195,7 @@ export function setupTheory(getInstrument, orientation) {
     reference.target = '_blank';
     reference.rel = 'noopener';
     if (['bases', 'intervalles', 'gammes', 'notation', 'accords'].includes(lesson.category)) related.append(reference);
-    content.append(action, review, related);
+    content.append(action, check, review, related);
   }
 
   function renderStudy(bars) {
@@ -211,7 +230,7 @@ export function setupTheory(getInstrument, orientation) {
 
   function renderExamples(lesson) {
     const kind = select(lesson.examples.map(([name], index) => [index, name]));
-    const tonics = select(ROOTS.map((name, pitch) => [pitch, name]), lesson.id === 'quinte-juste' ? 0 : 4);
+    const tonics = select(ROOTS.map((name, pitch) => [pitch, name]), exampleKeys[lesson.id] ?? 4);
     let score;
     let pitchByPosition = new Map();
     const player = createPlayer({ onTick: (tick, state) => {
@@ -227,10 +246,11 @@ export function setupTheory(getInstrument, orientation) {
     const controls = node('div', '', 'player-settings');
     controls.append(field('Exemple', kind), field('Root', tonics));
     const block = panel('Écouter et visualiser', controls, notes, player.root, graphic);
+    if (lesson.shape) block.append(node('p', 'La case f est celle de la Root. Les nombres +1, +2… indiquent le décalage en cases. Touche une note pour l’écouter.', 'muted'));
     let destroyBoard;
     transient.push(player.stop, () => destroyBoard?.());
     const draw = (geometryOnly = false) => {
-      const [, steps, together, times] = lesson.examples[Number(kind.value)];
+      const [, steps, together, times, durations] = lesson.examples[Number(kind.value)];
       const pitch = Number(tonics.value);
       let root = 36 + pitch;
       destroyBoard?.();
@@ -238,7 +258,7 @@ export function setupTheory(getInstrument, orientation) {
       if (lesson.shape !== undefined) {
         const settings = getInstrument() ?? DEFAULT_SETTINGS;
         const instrument = instrumentStrings(settings);
-        const shape = typeof lesson.shape === 'number' ? SHAPE_CATEGORIES[0].shapes[lesson.shape - 1] : TRIADS[lesson.shape];
+        const shape = typeof lesson.shape === 'number' ? SHAPE_CATEGORIES[0].shapes[lesson.shape - 1] : TRIADS[lesson.shape[Number(kind.value)]];
         const layout = representativeShape(instrument, shape, MAX_FRET);
         if (layout) {
           const first = layout.cells[0];
@@ -259,15 +279,16 @@ export function setupTheory(getInstrument, orientation) {
             const tone = positions.get(cell.id);
             return tone ? {
               enabled: true, mark: tone.degree === '1' ? 'root' : 'tone', text: tone.degree,
-              label: ROOTS[pitchClass(root + tone.step)] + ', écouter', location: 'corde ' + cell.number,
+              label: exampleName(lesson.id, pitch, tone.step) + ', écouter', location: 'corde ' + cell.number,
             } : {};
           });
           diagram.setPaths([ids], true);
         }
       }
-      notes.textContent = steps.map(step => ROOTS[pitchClass(root + step)]).join(together ? ' + ' : ' → ');
+      notes.textContent = steps.map(step => exampleName(lesson.id, pitch, step)).join(together ? ' + ' : ' → ');
       if (!geometryOnly) {
         score = phraseScore(steps.map(step => root + step), { instrument: together ? 'keys' : 'bass', together, times });
+        if (durations) score.events.forEach((event, i) => { event.duration = durations[i]; });
         player.setScore(score);
       }
     };

@@ -1,8 +1,14 @@
-# Bass Trainer 1.0.0
+# Bass Trainer 1.1.0
 
 Studio de pratique pour basse quatre ou cinq cordes. L’interface et les explications sont en français, avec les notes et le vocabulaire musical en anglais.
 
 [Ouvrir Bass Trainer sur GitHub Pages](https://vador27.github.io/bass-trainer/)
+
+## Affichage et commandes
+
+Dans **Réglages → Apparence**, choisis le thème et le mur de stickers. **Réglages → Audio** regroupe les volumes des modules. Glisse une molette verticalement ou utilise les flèches du clavier. Chaque molette reste doublée d’un champ de saisie ou d’un sélecteur. Pour changer la course du métronome, sélectionne **Amplitude du pendule → Personnalisée**.
+
+Les 29 fiches de l’encyclopédie proposent une question d’application avec une explication à déplier. Les positions indiquées dans le texte utilisent l’accordage Standard. Les exemples transposables permettent d’explorer d’autres notes de départ.
 
 ## Première session
 

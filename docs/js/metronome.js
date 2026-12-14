@@ -29,6 +29,7 @@ export function pendulumPosition(previous, next, time) {
 }
 
 export function swingDegrees(setting, reducedMotion) {
+  if (Number.isInteger(setting) && setting >= 15 && setting <= 75) return setting;
   if (setting === 'wide') return 52;
   if (setting === 'narrow' || reducedMotion) return 12;
   return 52;
@@ -39,7 +40,7 @@ function savedSettings() {
     const previous = JSON.parse(localStorage.getItem(KEY));
     if (previous && Number.isFinite(previous.bpm) && Number.isInteger(previous.meter)
       && previous.meter >= 2 && previous.meter <= 7 && typeof previous.accent === 'boolean') {
-      const swing = ['auto', 'wide', 'narrow'].includes(previous.swing) ? previous.swing : DEFAULTS.swing;
+      const swing = Number.isInteger(previous.swing) && previous.swing >= 15 && previous.swing <= 75 || ['auto', 'wide', 'narrow'].includes(previous.swing) ? previous.swing : DEFAULTS.swing;
       return { ...previous, bpm: clampBpm(previous.bpm), swing };
     }
   } catch { /* Valeurs par défaut si le stockage est indisponible. */ }
@@ -80,6 +81,7 @@ export function setupMetronome(onStart = () => {}) {
   function setBpm(value) {
     settings.bpm = Number.isFinite(value) ? clampBpm(value) : settings.bpm;
     input.value = settings.bpm;
+    input.dispatchEvent(new Event('dial-sync'));
     if (running && lastAt !== undefined) {
       const now = audibleTime(audio);
       const position = advancePendulum(now);
@@ -151,6 +153,7 @@ export function setupMetronome(onStart = () => {}) {
     lastAt = undefined;
     renderLamps();
     play.textContent = 'Démarrer';
+    play.setAttribute('aria-pressed','false');
     tab.removeAttribute('data-playing');
     tab.removeAttribute('aria-label');
   }
@@ -165,6 +168,7 @@ export function setupMetronome(onStart = () => {}) {
     claimAudio(stop);
     running = true;
     play.textContent = 'Arrêter';
+    play.setAttribute('aria-pressed','true');
     try {
       audio = await openAudio();
       if (attempt !== generation) return;
@@ -189,7 +193,17 @@ export function setupMetronome(onStart = () => {}) {
   input.value = settings.bpm;
   meter.value = settings.meter;
   accent.checked = settings.accent;
-  swing.value = settings.swing;
+  const angle = get('angle');
+  const custom = document.getElementById('custom-swing');
+  swing.value = typeof settings.swing === 'number' ? 'custom' : settings.swing;
+  if (swing.value === 'custom') angle.value = settings.swing;
+  function syncAngle() {
+    custom.hidden = swing.value !== 'custom';
+    custom.querySelector('output').textContent = angle.value + '°';
+    settings.swing = custom.hidden ? swing.value : Number(angle.value);
+  }
+  syncAngle();
+  angle.oninput = () => { syncAngle(); save(); };
   renderLamps();
   const manually = value => {
     taps = [];
@@ -218,7 +232,7 @@ export function setupMetronome(onStart = () => {}) {
     save();
   });
   swing.addEventListener('change', () => {
-    settings.swing = swing.value;
+    syncAngle();
     save();
   });
   play.addEventListener('click', toggle);

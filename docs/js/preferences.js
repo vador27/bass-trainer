@@ -34,6 +34,8 @@ export function setupPreferences(container, orientationChanged) {
   theme.id = 'theme-select';
   theme.addEventListener('change', () => window.dispatchEvent(new CustomEvent('theme-choice', { detail: theme.value })));
   window.dispatchEvent(new CustomEvent('theme-choice', { detail: theme.value }));
+  const wall = choice('wall', [['S02','Rehearsal Room'],['S01','Flight Case'],['S03','Photocopied Zine'],['off','Sans stickers']], 'S02');
+  wall.id = 'wall-select';
   const hand = choice('hand', [['right','Droitier'],['left','Gaucher']], 'right');
   const motion = choice('motion', [['auto','Selon l’appareil'],['reduce','Réduits']], 'auto');
   const wake = choice('wake', [['off','Non'],['on','Oui']], 'off');
@@ -48,7 +50,7 @@ export function setupPreferences(container, orientationChanged) {
   hand.onchange = () => { appearance(); orientationChanged(); window.dispatchEvent(new Event('studio-theme')); };
   motion.onchange = appearance;
   const display = node('section', '', 'panel lesson-block');
-  display.append(node('h3', 'Apparence'), field('Thème', theme), field('Orientation des manches', orientation), field('Manche',hand), field('Mouvements',motion),
+  display.append(node('h3', 'Apparence'), field('Thème', theme), field('Mur de stickers', wall), field('Orientation des manches', orientation), field('Manche',hand), field('Mouvements',motion),
     node('p', 'En mode automatique, les manches s’affichent à la verticale sur écran étroit.', 'muted'));
   const backup = node('section', '', 'panel lesson-block');
   const input = node('input');
@@ -111,7 +113,7 @@ export function setupPreferences(container, orientationChanged) {
   reset.append(node('summary','Réinitialiser'));
   for (const [label,keys] of [
     ['les réglages audio',['volume','metronome','rhythm-options']],
-    ['l’apparence',['theme','orientation','motion','hand']],
+    ['l’apparence',['theme','wall','orientation','motion','hand']],
     ['la progression auditive',['ear.v1']],
     ['les résultats du manche',['practice']],
   ]) reset.append(button('Réinitialiser ' + label,()=>{
@@ -137,7 +139,7 @@ import { icon } from './shell.js';
 const labels = { master: 'Volume général', tempo: 'Métronome', rhythm: 'Rhythm Trainer',
   theory: 'Théorie', ear: 'Ear Training', neck: 'Manche et Music Finder' };
 
-export function volumeControl(key, compact = false) {
+export function volumeControl(key, compact = false, label = labels[key]) {
   const wrap = node('div', '', 'volume-row');
   const slider = node('input');
   slider.type = 'range';
@@ -146,7 +148,7 @@ export function volumeControl(key, compact = false) {
   slider.oninput = () => changeVolume(key, slider.value);
   percent.onchange = () => changeVolume(key, percent.value);
   slider.setAttribute('aria-label', 'Volume · ' + labels[key]);
-  wrap.append(compact ? slider : field(labels[key], slider), percent, node('span', '%'));
+  wrap.append(compact ? slider : field(label, slider), percent, node('span', '%'));
   const sync = () => { slider.value = percent.value = volumeSetting(key); };
   window.addEventListener('volume-change', sync);
   sync();
@@ -169,7 +171,10 @@ export function setupVolume() {
   };
   sync();
   window.addEventListener('volume-change', sync);
-  audio.append(node('summary', 'Audio'), ...Object.keys(labels).map(key => volumeControl(key)), mute);
+  const mixer = node('div','','mixer enclosure');
+  mixer.append(node('h3','C02 / Mixer'), ...Object.keys(labels).map(key => volumeControl(key)), mute);
+  audio.append(node('summary', 'Audio'), mixer);
+  document.querySelector('.tempo-settings').append(volumeControl('tempo', false, 'Volume du clic'));
   document.getElementById('general-settings').after(audio);
   popup.append(volumeControl('master'), quick);
   function open(value) {

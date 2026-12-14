@@ -1,3 +1,4 @@
+import { setupAnalog } from './analog.js';
 import {
   exerciseRange, DEFAULT_SETTINGS, LEVELS, MAX_FRET, NOTES, TUNINGS, instrumentStrings, maxLevel, newProfile,
   nextQuestion, positionLabel, recordAnswer, scopeKey, stringLabel, validSettings, weakSpots,
@@ -419,6 +420,7 @@ function refreshOrientation() {
 narrowManche.addEventListener('change', refreshOrientation);
 setupPreferences(byId('preferences-content'), refreshOrientation);
 setupVolume();
+setupAnalog();
 const compactSetup = matchMedia('(max-width: 560px)');
 function syncSetup() { setup.open = location.hash === '#reglages' || !compactSetup.matches; }
 syncSetup();
